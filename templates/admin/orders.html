@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Manage Fulfillment Orders | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+  
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-outline mb-1">
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+        <span>/</span>
+        <span class="text-primary font-semibold">Orders Queue</span>
+      </div>
+      <h1 class="font-serif text-3xl font-bold text-primary">Consignment Fulfillment Queue</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Transition orders through 4-stage lifecycle: Pending &rarr; Packed &rarr; Shipped &rarr; Delivered</p>
+    </div>
+    
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+      <a href="{% url 'admin_orders' %}" class="px-3 py-1.5 rounded border border-outline-variant {% if not status_filter %}bg-primary text-secondary-fixed font-semibold{% else %}bg-white text-on-surface hover:bg-surface{% endif %}">All</a>
+      <a href="{% url 'admin_orders' %}?status=pending" class="px-3 py-1.5 rounded border border-outline-variant {% if status_filter == 'pending' %}bg-primary text-secondary-fixed font-semibold{% else %}bg-white text-on-surface hover:bg-surface{% endif %}">Pending</a>
+      <a href="{% url 'admin_orders' %}?status=packed" class="px-3 py-1.5 rounded border border-outline-variant {% if status_filter == 'packed' %}bg-primary text-secondary-fixed font-semibold{% else %}bg-white text-on-surface hover:bg-surface{% endif %}">Packed</a>
+      <a href="{% url 'admin_orders' %}?status=shipped" class="px-3 py-1.5 rounded border border-outline-variant {% if status_filter == 'shipped' %}bg-primary text-secondary-fixed font-semibold{% else %}bg-white text-on-surface hover:bg-surface{% endif %}">Shipped</a>
+      <a href="{% url 'admin_orders' %}?status=delivered" class="px-3 py-1.5 rounded border border-outline-variant {% if status_filter == 'delivered' %}bg-primary text-secondary-fixed font-semibold{% else %}bg-white text-on-surface hover:bg-surface{% endif %}">Delivered</a>
+    </div>
+  </div>
+
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
+          <tr>
+            <th class="p-3.5">Order ID &amp; Date</th>
+            <th class="p-3.5">Customer Consignee</th>
+            <th class="p-3.5">Items Snapshot</th>
+            <th class="p-3.5">Total Charged</th>
+            <th class="p-3.5">Payment Instrument</th>
+            <th class="p-3.5">Fulfillment Stage</th>
+            <th class="p-3.5">Update Stage Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant bg-white">
+          {% for o in orders %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-3.5">
+              <span class="font-bold text-primary text-sm">#{{ o.id|stringformat:"05d" }}</span>
+              <p class="text-[11px] text-outline mt-0.5">{{ o.order_date|date:"d M Y, h:i A" }}</p>
+            </td>
+            <td class="p-3.5 font-sans">
+              <p class="font-bold text-primary">{{ o.user.full_name }}</p>
+              <p class="text-[11px] text-outline font-mono truncate max-w-xs">{{ o.delivery_address }}</p>
+              <p class="text-[11px] text-secondary font-mono">{{ o.user.email }}</p>
+            </td>
+            <td class="p-3.5">
+              <div class="space-y-1">
+                {% for it in o.items.all %}
+                <p class="text-[11px] text-on-surface truncate max-w-xs">
+                  {{ it.quantity }}x {{ it.product_name }} ({{ it.package_weight }})
+                </p>
+                {% endfor %}
+              </div>
+            </td>
+            <td class="p-3.5 font-bold text-sm text-primary">₹{{ o.total_amount }}</td>
+            <td class="p-3.5">
+              <span class="herb-badge {% if o.payment_status == 'completed' %}bg-[#EDF7ED] text-[#22543D]{% else %}bg-[#FEF9EE] text-[#9A6A15]{% endif %}">
+                {{ o.payment_method }} &bull; {{ o.payment_status }}
+              </span>
+            </td>
+            <td class="p-3.5">
+              <span class="herb-badge {% if o.order_status == 'delivered' %}bg-[#EDF7ED] text-[#22543D]{% elif o.order_status == 'shipped' %}bg-[#FAF2FA] text-[#7A3E7B]{% elif o.order_status == 'packed' %}bg-[#F0F8FA] text-[#235A6E]{% else %}bg-[#FEF9EE] text-[#9A6A15]{% endif %}">
+                {{ o.get_order_status_display }}
+              </span>
+            </td>
+            <td class="p-3.5">
+              <form action="{% url 'admin_orders' %}" method="POST" class="flex flex-col gap-1.5">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ o.id }}">
+                <div class="flex items-center gap-2">
+                  <select name="order_status" class="py-1 px-2 text-[11px] font-mono rounded border border-outline-variant bg-surface focus:outline-none">
+                    <option value="pending" {% if o.order_status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="packed" {% if o.order_status == 'packed' %}selected{% endif %}>Packed</option>
+                    <option value="shipped" {% if o.order_status == 'shipped' %}selected{% endif %}>Shipped</option>
+                    <option value="delivered" {% if o.order_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="cancelled" {% if o.order_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                  </select>
+                  <button type="submit" class="bg-primary hover:bg-secondary text-white px-2.5 py-1 rounded text-[11px] font-bold uppercase transition-colors">
+                    Save
+                  </button>
+                </div>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="p-8 text-center text-outline italic">No orders matching current filter.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

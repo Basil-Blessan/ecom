@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Direct Inquiries Desk | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+  
+  <div class="flex items-center justify-between pb-4 border-b border-outline-variant">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-outline mb-1">
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+        <span>/</span>
+        <span class="text-primary font-semibold">Customer Inquiries</span>
+      </div>
+      <h1 class="font-serif text-3xl font-bold text-primary">Direct Estate Communication Logs</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Client inquiries routed directly via storefront desk (SRS Section 3.12)</p>
+    </div>
+    <span class="font-mono text-xs bg-surface-container px-3 py-1.5 rounded border border-outline-variant text-secondary font-semibold">
+      {{ inquiries.count }} Total Communications
+    </span>
+  </div>
+
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
+          <tr>
+            <th class="p-3.5">Timestamp</th>
+            <th class="p-3.5">Contact Name &amp; Email</th>
+            <th class="p-3.5">Subject</th>
+            <th class="p-3.5">Message Content</th>
+            <th class="p-3.5">Resolution Status</th>
+            <th class="p-3.5">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant bg-white">
+          {% for inq in inquiries %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-3.5 text-outline whitespace-nowrap">{{ inq.created_at|date:"d M Y, h:i A" }}</td>
+            <td class="p-3.5 font-sans">
+              <p class="font-bold text-primary">{{ inq.name }}</p>
+              <p class="text-[11px] font-mono text-secondary">{{ inq.email }}</p>
+              {% if inq.phone %}<p class="text-[11px] font-mono text-outline">{{ inq.phone }}</p>{% endif %}
+            </td>
+            <td class="p-3.5 font-serif font-bold text-primary text-sm font-sans">{{ inq.subject }}</td>
+            <td class="p-3.5 font-sans text-on-surface max-w-md">{{ inq.message }}</td>
+            <td class="p-3.5">
+              {% if inq.is_addressed %}
+              <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8]">RESOLVED</span>
+              {% else %}
+              <span class="herb-badge bg-[#FEF9EE] text-[#9A6A15] border border-[#F6E3B5]">PENDING DESK</span>
+              {% endif %}
+            </td>
+            <td class="p-3.5">
+              <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                <button type="submit" class="bg-primary hover:bg-secondary text-white px-3 py-1 rounded text-[11px] font-bold uppercase transition-colors">
+                  {% if inq.is_addressed %}Mark Pending{% else %}Mark Resolved{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="p-8 text-center text-outline italic">No direct customer inquiries logged yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

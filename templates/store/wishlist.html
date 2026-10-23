@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10">
+  <div class="flex items-center justify-between pb-6 border-b border-outline-variant mb-8">
+    <div>
+      <h1 class="font-serif text-3xl font-bold text-primary tracking-tight">Saved Harvest Wishlist</h1>
+      <p class="text-xs text-on-surface-variant mt-1">Single-origin spices saved for your upcoming kitchen orders.</p>
+    </div>
+    <span class="font-mono text-xs text-secondary font-semibold bg-surface-container px-3 py-1.5 rounded border border-outline-variant">
+      {{ items.count }} Bookmarked Spices
+    </span>
+  </div>
+
+  {% if items %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for w_item in items %}
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow">
+      <div class="space-y-3">
+        <div class="aspect-square rounded-lg overflow-hidden bg-surface-container">
+          <img src="{{ w_item.product.image_url }}" alt="{{ w_item.product.name }}" class="w-full h-full object-cover">
+        </div>
+        <div>
+          <span class="text-[10px] font-mono text-secondary uppercase">{{ w_item.product.category.origin_region }}</span>
+          <h3 class="font-serif text-lg font-bold text-primary">
+            <a href="{% url 'product_detail' w_item.product.id %}">{{ w_item.product.name }}</a>
+          </h3>
+          <p class="font-sans text-xs italic text-outline">{{ w_item.product.botanical_name }}</p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-outline-variant mt-4 flex items-center justify-between">
+        <span class="font-serif text-xl font-bold text-primary">₹{{ w_item.product.price }}</span>
+        <div class="flex items-center gap-2">
+          <form action="{% url 'add_to_cart' w_item.product.id %}" method="POST" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="bg-primary hover:bg-secondary text-white text-xs px-3 py-1.5 rounded font-semibold transition-colors flex items-center gap-1">
+              <span class="material-symbols-outlined text-[15px]">shopping_bag</span>
+              Move to Cart
+            </button>
+          </form>
+          <a href="{% url 'toggle_wishlist' w_item.product.id %}" class="p-1.5 text-outline hover:text-red-700 transition-colors" title="Remove">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl p-16 text-center space-y-3">
+    <span class="material-symbols-outlined text-4xl text-outline">bookmark_border</span>
+    <h3 class="font-serif text-xl font-bold text-primary">Your Wishlist is Empty</h3>
+    <p class="text-xs text-on-surface-variant">Browse our harvest lots and tap the bookmark heart to save your favorite regional spices.</p>
+    <a href="{% url 'catalog' %}" class="inline-block mt-2 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-6 py-2.5 rounded">Explore Spices</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10">
+  
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-xs font-mono text-outline mb-6">
+    <a href="{% url 'home' %}" class="hover:text-secondary">Home</a>
+    <span>/</span>
+    <a href="{% url 'catalog' %}" class="hover:text-secondary">Catalog</a>
+    <span>/</span>
+    <span class="text-primary font-semibold truncate">{{ product.name }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 bg-surface-container-low border border-outline-variant rounded-xl p-6 sm:p-10 shadow-sm" id="purchase-manifest">
+    
+    <!-- Left: Botanical Imagery Showcase (5 cols) -->
+    <div class="lg:col-span-5 space-y-4">
+      <div class="relative aspect-square rounded-lg overflow-hidden bg-surface-container border border-outline-variant">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+        <div class="absolute top-3 left-3 bg-primary text-secondary-fixed text-[11px] font-mono px-3 py-1 rounded-full uppercase tracking-wider shadow">
+          {{ product.harvest_grade }}
+        </div>
+      </div>
+
+      <!-- Sourcing Specs Grid -->
+      <div class="grid grid-cols-3 gap-3 font-mono text-center">
+        <div class="p-3 bg-white rounded border border-outline-variant">
+          <p class="text-secondary font-bold text-sm">{{ product.altitude|default:"1,240m" }}</p>
+          <p class="text-[10px] uppercase text-outline mt-0.5">Peak Altitude</p>
+        </div>
+        <div class="p-3 bg-white rounded border border-outline-variant">
+          <p class="text-secondary font-bold text-sm">{{ product.piperine_percent|default:"7.8%" }}</p>
+          <p class="text-[10px] uppercase text-outline mt-0.5">Volatiles</p>
+        </div>
+        <div class="p-3 bg-white rounded border border-outline-variant">
+          <p class="text-secondary font-bold text-sm">{{ product.curing_time|default:"48 Hrs" }}</p>
+          <p class="text-[10px] uppercase text-outline mt-0.5">Curing Cycle</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Product Specifications & Purchase Manifest (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+      
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-secondary font-semibold uppercase tracking-wider">{{ product.category.category_name }} &bull; {{ product.category.origin_region }}</span>
+          <span class="text-xs font-mono text-outline">{{ product.batch_lot }}</span>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">{{ product.name }}</h1>
+        <p class="font-sans text-sm italic text-outline">{{ product.botanical_name }}</p>
+      </div>
+
+      <!-- Price & Stock Status -->
+      <div class="flex items-baseline gap-4 pt-2 border-t border-outline-variant">
+        <span class="font-serif text-3xl font-bold text-primary" id="detail-price-display">₹{{ product.price }}</span>
+        <span class="font-mono text-xs text-on-surface-variant" id="detail-weight-label">/ {{ product.package_weight }} Pack</span>
+        {% if product.stock_quantity > 0 %}
+        <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8]">In Cellar Stock ({{ product.stock_quantity }} units)</span>
+        {% else %}
+        <span class="herb-badge bg-red-100 text-red-800">Harvest Sold Out</span>
+        {% endif %}
+      </div>
+
+      <!-- Botanical Narrative -->
+      <div class="space-y-2">
+        <h4 class="font-mono text-xs uppercase tracking-wider text-primary font-semibold">Botanical Description & Terroir Notes</h4>
+        <p class="text-sm text-on-surface leading-relaxed">{{ product.description }}</p>
+      </div>
+
+      <!-- Purchase Form -->
+      <form action="{% url 'add_to_cart' product.id %}" method="POST" class="space-y-5 pt-4 border-t border-outline-variant">
+        {% csrf_token %}
+        <input type="hidden" name="selected_weight" id="form-selected-weight" value="{{ product.package_weight }}">
+
+        <!-- Weight Selection Strip -->
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Select Packaging Variant:</label>
+          <div class="flex items-center gap-3">
+            <button type="button" class="detail-weight-btn px-4 py-2 text-xs font-mono rounded border border-primary bg-primary text-white font-semibold" data-multiplier="1" data-label="250g">
+              250g Canister
+            </button>
+            <button type="button" class="detail-weight-btn px-4 py-2 text-xs font-mono rounded border border-outline-variant bg-white text-on-surface hover:bg-surface" data-multiplier="1.85" data-label="500g">
+              500g Bulk Pouch
+            </button>
+            <button type="button" class="detail-weight-btn px-4 py-2 text-xs font-mono rounded border border-outline-variant bg-white text-on-surface hover:bg-surface" data-multiplier="3.5" data-label="1kg">
+              1kg Planter Tin
+            </button>
+          </div>
+        </div>
+
+        <!-- Quantity & Add Button -->
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <div class="flex items-center border border-outline-variant rounded bg-white">
+            <button type="button" onclick="decrementQty()" class="px-3 py-2 text-on-surface hover:bg-surface-container">-</button>
+            <input type="number" id="detail-qty-input" name="quantity" value="1" min="1" max="20" class="w-12 text-center text-xs font-mono font-semibold focus:outline-none">
+            <button type="button" onclick="incrementQty()" class="px-3 py-2 text-on-surface hover:bg-surface-container">+</button>
+          </div>
+
+          <button type="submit" class="bg-primary hover:bg-secondary text-white px-8 py-3 rounded text-sm font-semibold transition-colors flex items-center gap-2 shadow-md">
+            <span class="material-symbols-outlined text-[18px]">local_mall</span>
+            <span>Acquire to Harvest Basket</span>
+          </button>
+
+          <a href="{% url 'toggle_wishlist' product.id %}" class="p-3 rounded border border-outline-variant bg-white text-primary hover:text-red-600 transition-colors" title="Bookmark to Wishlist">
+            <span class="material-symbols-outlined text-[20px]">favorite_border</span>
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Reviews & Sensory Ratings Section -->
+  <div class="mt-16 bg-surface-container-low border border-outline-variant rounded-xl p-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-outline-variant gap-4">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-primary">Customer Sensory Ratings</h3>
+        <p class="text-xs text-on-surface-variant mt-1">Verified purchaser evaluations for lot {{ product.batch_lot }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex text-amber-gold">
+          {% for i in "12345" %}
+          <span class="material-symbols-outlined text-[20px]">star</span>
+          {% endfor %}
+        </div>
+        <span class="font-serif text-2xl font-bold text-primary">{{ product.average_rating }}</span>
+        <span class="text-xs text-outline font-mono">({{ reviews.count }} reviews)</span>
+      </div>
+    </div>
+
+    <!-- Reviews list with Delete Option for Owner -->
+    <div class="divide-y divide-outline-variant/60">
+      {% for review in reviews %}
+      <div class="py-5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between text-xs gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="font-semibold text-primary">{{ review.user.full_name }}</span>
+            <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8] text-[9px]">Verified Purchaser</span>
+            {% if user.is_authenticated and review.user == user %}
+            <span class="herb-badge bg-primary text-secondary-fixed text-[9px]">Your Review</span>
+            {% endif %}
+            <span class="text-amber-gold flex text-xs">
+              {% for i in "12345"|slice:review.rating %}
+              <span class="material-symbols-outlined text-[14px]">star</span>
+              {% endfor %}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="font-mono text-[10px] text-outline">{{ review.created_at|date:"d M Y" }}</span>
+            {% if user.is_authenticated and review.user == user or user.is_admin_user %}
+            <form method="POST" action="{% url 'delete_review' review.id %}" onsubmit="return confirm('Are you sure you want to delete your review?');" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="text-[11px] font-mono text-red-600 hover:text-red-800 hover:underline flex items-center gap-0.5 transition-colors" title="Delete Review">
+                <span class="material-symbols-outlined text-[14px]">delete</span>
+                <span>Delete</span>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <p class="text-xs text-on-surface leading-relaxed">{{ review.review_text }}</p>
+      </div>
+      {% empty %}
+      <p class="py-6 text-xs text-outline italic">No reviews yet for this harvest lot.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Verified Purchaser Review Action Area -->
+    <div class="mt-8 pt-6 border-t border-outline-variant">
+      {% if user.is_authenticated %}
+        {% if has_purchased %}
+          {% if user_review %}
+            <!-- User has already reviewed -->
+            <div class="bg-white p-5 rounded-lg border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[#22543D] text-[20px]">check_circle</span>
+                  <h4 class="font-serif font-bold text-primary text-base">You have evaluated this harvest lot</h4>
+                </div>
+                <p class="text-xs text-on-surface-variant">
+                  Thank you for contributing your verified culinary evaluation. You rated this harvest {{ user_review.rating }} stars on {{ user_review.created_at|date:"d M Y" }}.
+                </p>
+              </div>
+              <form method="POST" action="{% url 'delete_review' user_review.id %}" onsubmit="return confirm('Delete your review to write a new one?');" class="shrink-0">
+                {% csrf_token %}
+                <button type="submit" class="px-4 py-2 text-xs font-mono text-red-600 hover:text-red-800 border border-red-200 hover:bg-red-50 rounded flex items-center gap-1.5 transition-colors">
+                  <span class="material-symbols-outlined text-[16px]">delete_outline</span>
+                  <span>Delete My Review</span>
+                </button>
+              </form>
+            </div>
+          {% else %}
+            <!-- Verified purchaser can submit new review -->
+            <div class="bg-white p-6 rounded-lg border border-outline-variant space-y-4">
+              <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+                <div>
+                  <h4 class="font-serif text-lg font-bold text-primary">Submit Your Culinary Evaluation</h4>
+                  <p class="text-xs text-on-surface-variant">As a verified purchaser of this lot, your sensory feedback helps our community.</p>
+                </div>
+                <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8] text-[10px]">
+                  Verified Buyer Privilege
+                </span>
+              </div>
+
+              <form method="POST" action="{% url 'product_detail' product.id %}" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="submit_review" value="1">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Aroma &amp; Quality Rating</label>
+                    {{ review_form.rating }}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Sensory Notes &amp; Tasting Observation</label>
+                  {{ review_form.review_text }}
+                </div>
+                <button type="submit" class="bg-primary hover:bg-secondary text-white font-mono text-xs uppercase px-6 py-2.5 rounded font-semibold transition-colors shadow-sm">
+                  Publish Verified Purchaser Review
+                </button>
+              </form>
+            </div>
+          {% endif %}
+        {% else %}
+          <!-- Authenticated but has not purchased this item -->
+          <div class="bg-surface-container p-5 rounded-lg border border-outline-variant flex items-start gap-3.5">
+            <span class="material-symbols-outlined text-secondary text-[24px] mt-0.5 shrink-0">verified_user</span>
+            <div class="space-y-1.5">
+              <h4 class="font-serif font-bold text-primary text-base">Verified Buyers Only</h4>
+              <p class="text-xs text-on-surface-variant leading-relaxed">
+                To guarantee the authenticity of our sensory evaluations, only customers who have purchased this harvest lot can publish reviews. Once you place an order for this spice, you will be able to share your aroma ratings and culinary feedback.
+              </p>
+              <div class="pt-1">
+                <a href="#purchase-manifest" class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-secondary hover:underline">
+                  <span>Order this spice to submit an evaluation</span>
+                  <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% else %}
+        <!-- Unauthenticated -->
+        <div class="bg-surface-container p-5 rounded-lg border border-outline-variant flex items-start gap-3.5">
+          <span class="material-symbols-outlined text-outline text-[24px] mt-0.5 shrink-0">lock</span>
+          <div class="space-y-1">
+            <h4 class="font-serif font-bold text-primary text-base">Verified Purchaser Review Policy</h4>
+            <p class="text-xs text-on-surface-variant">
+              Only verified purchasers can post reviews. Please <a href="{% url 'login' %}?next={{ request.path }}" class="text-secondary font-semibold hover:underline">Sign In</a> with your account to verify your purchase history.
+            </p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const basePrice = parseFloat("{{ product.price }}");
+  const priceDisplay = document.getElementById('detail-price-display');
+  const weightLabel = document.getElementById('detail-weight-label');
+  const formWeightInput = document.getElementById('form-selected-weight');
+  const qtyInput = document.getElementById('detail-qty-input');
+
+  document.querySelectorAll('.detail-weight-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.detail-weight-btn').forEach(b => {
+        b.classList.remove('bg-primary', 'text-white', 'border-primary');
+        b.classList.add('bg-white', 'text-on-surface', 'border-outline-variant');
+      });
+      btn.classList.remove('bg-white', 'text-on-surface', 'border-outline-variant');
+      btn.classList.add('bg-primary', 'text-white', 'border-primary');
+
+      const multiplier = parseFloat(btn.getAttribute('data-multiplier'));
+      const label = btn.getAttribute('data-label');
+      priceDisplay.textContent = `₹${(basePrice * multiplier).toFixed(2)}`;
+      weightLabel.textContent = `/ ${label} Pack`;
+      formWeightInput.value = label;
+    });
+  });
+
+  function incrementQty() {
+    qtyInput.value = parseInt(qtyInput.value) + 1;
+  }
+  function decrementQty() {
+    if (parseInt(qtyInput.value) > 1) {
+      qtyInput.value = parseInt(qtyInput.value) - 1;
+    }
+  }
+</script>
+{% endblock %}

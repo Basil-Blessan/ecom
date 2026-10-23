@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}Harvest Catalog | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10">
+  
+  <!-- Breadcrumb & Header -->
+  <div class="mb-8">
+    <div class="flex items-center gap-2 text-xs font-mono text-outline mb-2">
+      <a href="{% url 'home' %}" class="hover:text-secondary">Home</a>
+      <span>/</span>
+      <span class="text-primary font-semibold">Harvest Catalog</span>
+    </div>
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">Single-Origin Spice Catalog</h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-1">High-altitude estate harvests, categorized by terroir region and AGMARK certified grades.</p>
+      </div>
+      <p class="font-mono text-xs text-secondary font-semibold bg-surface-container px-3 py-1.5 rounded border border-outline-variant">
+        Showing {{ total_count }} Certified Lots
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- Sidebar Filters (3 cols) -->
+    <aside class="lg:col-span-3 bg-surface-container-low border border-outline-variant rounded-xl p-5 space-y-6">
+      
+      <!-- Search Filter Form -->
+      <form method="GET" action="{% url 'catalog' %}" class="space-y-6">
+        
+        <!-- Keyword Search -->
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Search Catalog</label>
+          <div class="relative">
+            <input type="text" name="q" value="{{ q }}" placeholder="Pepper, cardamom, clove..." class="w-full pl-8 pr-3 py-2 text-xs rounded bg-white border border-outline-variant focus:border-secondary focus:outline-none text-on-surface">
+            <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-[16px]">search</span>
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Spice Taxonomy</label>
+          <div class="space-y-1.5 text-xs">
+            <a href="{% url 'catalog' %}?q={{ q }}&region={{ selected_region }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if not selected_category %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
+              All Categories
+            </a>
+            {% for cat in categories %}
+            <a href="{% url 'catalog' %}?category={{ cat.id }}&q={{ q }}&region={{ selected_region }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if selected_category == cat.id|stringformat:'i' %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
+              {{ cat.category_name }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Terroir Region Filter -->
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Highland Terroir</label>
+          <div class="space-y-1.5 text-xs">
+            <a href="{% url 'catalog' %}?category={{ selected_category }}&q={{ q }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if not selected_region %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
+              All Terroir Regions
+            </a>
+            {% for reg in regions %}
+            <a href="{% url 'catalog' %}?region={{ reg }}&category={{ selected_category }}&q={{ q }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if selected_region == reg %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
+              {{ reg }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Sort Criteria -->
+        <div>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Sort Results</label>
+          <select name="sort" onchange="this.form.submit()" class="w-full px-3 py-2 text-xs rounded bg-white border border-outline-variant focus:border-secondary focus:outline-none text-on-surface">
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Harvests First</option>
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          </select>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase tracking-wider py-2 rounded transition-colors">
+            Apply Filters
+          </button>
+          {% if q or selected_category or selected_region %}
+          <a href="{% url 'catalog' %}" class="block text-center text-[11px] text-secondary mt-2 hover:underline">Clear All Filters</a>
+          {% endif %}
+        </div>
+
+      </form>
+    </aside>
+
+    <!-- Product Grid (9 cols) -->
+    <main class="lg:col-span-9 space-y-6">
+      
+      {% if products %}
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for product in products %}
+        <article class="bg-surface-container-low rounded-xl border border-outline-variant overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all duration-300 group" data-product-id="{{ product.id }}" data-base-price="{{ product.price }}">
+          <div>
+            <!-- Image with badges -->
+            <div class="relative aspect-square overflow-hidden bg-surface-container">
+              <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">
+                <span class="bg-primary/95 text-secondary-fixed text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur border border-white/10">
+                  {{ product.harvest_grade|truncatechars:22 }}
+                </span>
+                <span class="bg-white/90 text-primary text-[10px] font-mono px-2 py-0.5 rounded-full uppercase backdrop-blur">
+                  {{ product.altitude|default:"Estate Lot" }}
+                </span>
+              </div>
+              <a href="{% url 'toggle_wishlist' product.id %}" 
+                 data-wishlist-toggle 
+                 data-product-id="{{ product.id }}"
+                 class="wishlist-toggle-btn absolute top-2.5 right-2.5 w-8 h-8 rounded-full {% if product.id in wishlist_product_ids %}bg-white text-red-600 shadow-md ring-1 ring-red-200/50{% else %}bg-white/90 backdrop-blur text-primary hover:text-red-600 shadow{% endif %} flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+                 title="{% if product.id in wishlist_product_ids %}Remove from Wishlist{% else %}Save to Wishlist{% endif %}">
+                <span class="material-symbols-outlined text-[18px] {% if product.id in wishlist_product_ids %}fill-icon text-red-600{% endif %}">
+                  {% if product.id in wishlist_product_ids %}favorite{% else %}favorite_border{% endif %}
+                </span>
+              </a>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono text-secondary font-medium">
+                <span>{{ product.category.origin_region }}</span>
+                <span>{{ product.batch_lot }}</span>
+              </div>
+
+              <h3 class="font-serif text-lg font-bold text-primary group-hover:text-secondary transition-colors leading-snug">
+                <a href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+              </h3>
+
+              <p class="font-sans text-xs italic text-outline">{{ product.botanical_name|default:"Botanical Reserve" }}</p>
+              <p class="font-sans text-xs text-on-surface-variant line-clamp-2 leading-relaxed">{{ product.description }}</p>
+
+              <!-- Dynamic Weight Pills Strip -->
+              <div class="pt-2">
+                <label class="block text-[10px] font-mono uppercase text-outline mb-1">Select Packaging Weight:</label>
+                <div class="flex items-center gap-1.5 weight-pill-strip" data-prod-id="{{ product.id }}">
+                  <button type="button" class="weight-btn px-2.5 py-1 text-[11px] font-mono rounded border border-outline-variant bg-primary text-white font-semibold" data-multiplier="1" data-label="250g">250g</button>
+                  <button type="button" class="weight-btn px-2.5 py-1 text-[11px] font-mono rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface" data-multiplier="1.85" data-label="500g">500g</button>
+                  <button type="button" class="weight-btn px-2.5 py-1 text-[11px] font-mono rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface" data-multiplier="3.5" data-label="1kg">1kg</button>
+                </div>
+              </div>
+
+              <!-- Ratings -->
+              <div class="flex items-center gap-2 pt-1 text-xs">
+                <div class="flex text-amber-gold">
+                  {% for i in "12345" %}
+                  <span class="material-symbols-outlined text-[15px]">star</span>
+                  {% endfor %}
+                </div>
+                <span class="font-mono text-[10px] text-on-surface-variant font-medium">5.0 ({{ product.reviews.count|default:1 }})</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Price & Action -->
+          <div class="p-4 pt-0 border-t border-outline-variant/60 mt-2">
+            <div class="pt-3 flex items-center justify-between">
+              <div>
+                <span class="font-serif text-xl font-bold text-primary price-val">₹{{ product.price }}</span>
+                <span class="text-[11px] text-on-surface-variant font-mono weight-label"> / 250g</span>
+              </div>
+              
+              <form action="{% url 'add_to_cart' product.id %}" method="POST" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="selected_weight" class="hidden-weight-input" value="250g">
+                <button type="submit" class="bg-primary hover:bg-secondary text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors flex items-center gap-1 shadow-sm">
+                  <span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
+                  <span>Add</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-surface-container-low border border-outline-variant rounded-xl p-12 text-center space-y-3">
+        <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
+        <h3 class="font-serif text-xl font-bold text-primary">No Matching Harvest Lots Found</h3>
+        <p class="text-xs text-on-surface-variant max-w-md mx-auto">We could not find any spices matching your criteria. Try loosening search terms or selecting another terroir region.</p>
+        <a href="{% url 'catalog' %}" class="inline-block mt-2 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-4 py-2 rounded">Reset Filters</a>
+      </div>
+      {% endif %}
+
+    </main>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Dynamic Weight and Price Switching for Product Cards
+  document.querySelectorAll('article[data-product-id]').forEach(card => {
+    const basePrice = parseFloat(card.getAttribute('data-base-price'));
+    const priceDisplay = card.querySelector('.price-val');
+    const weightLabel = card.querySelector('.weight-label');
+    const hiddenWeightInput = card.querySelector('.hidden-weight-input');
+    const weightButtons = card.querySelectorAll('.weight-btn');
+
+    weightButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        weightButtons.forEach(b => {
+          b.classList.remove('bg-primary', 'text-white', 'font-semibold');
+          b.classList.add('bg-surface', 'text-on-surface');
+        });
+        btn.classList.remove('bg-surface', 'text-on-surface');
+        btn.classList.add('bg-primary', 'text-white', 'font-semibold');
+
+        const multiplier = parseFloat(btn.getAttribute('data-multiplier'));
+        const label = btn.getAttribute('data-label');
+        const calculatedPrice = (basePrice * multiplier).toFixed(2);
+
+        if (priceDisplay) priceDisplay.textContent = `₹${calculatedPrice}`;
+        if (weightLabel) weightLabel.textContent = ` / ${label}`;
+        if (hiddenWeightInput) hiddenWeightInput.value = label;
+      });
+    });
+  });
+</script>
+{% endblock %}

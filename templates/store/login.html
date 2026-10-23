@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Sign In | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[480px] mx-auto px-4 py-16">
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl p-8 shadow-md space-y-6">
+    <div class="text-center space-y-1">
+      <div class="w-12 h-12 rounded bg-primary text-secondary-fixed flex items-center justify-center font-serif font-bold text-2xl mx-auto border border-secondary/30">
+        R
+      </div>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-primary tracking-tight pt-2">Sign In to Estate Account</h1>
+      <p class="text-xs text-on-surface-variant">Access your harvest orders, bookmarks, and estate ledger.</p>
+    </div>
+
+    <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Registered Email Address</label>
+        {{ form.email }}
+      </div>
+      <div>
+        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Password</label>
+        {{ form.password }}
+      </div>
+
+      <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-3 rounded shadow transition-colors">
+        Verify Credentials &amp; Authenticate
+      </button>
+    </form>
+
+    <div class="pt-4 border-t border-outline-variant text-center text-xs">
+      <p class="text-on-surface-variant">Don't have an estate customer account? <a href="{% url 'register' %}" class="text-secondary font-semibold hover:underline">Register Now</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+/* Rockland Spices - Botanical Artisan Design Tokens */
+:root {
+  --color-primary: #032119;
+  --color-primary-container: #1A362D;
+  --color-secondary: #A14009;
+  --color-secondary-warm: #C05621;
+  --color-amber-gold: #D97706;
+  --color-parchment: #FDFBF7;
+  --color-linen: #F7F4EC;
+  --color-stone: #EFECE3;
+  --color-border: #E5DFD5;
+  --color-text: #141D1B;
+}
+
+body {
+  background-color: var(--color-parchment);
+  color: var(--color-text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-mono, .code-batch {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F4EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5CFC5;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A14009;
+}
+
+/* Micro-animations */
+.fade-in {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.herb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Material Symbols Variable Font Fill Axis */
+.material-symbols-outlined.fill-icon,
+.material-symbols-fill,
+.fill-icon {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Wishlist Heart Animation and Active State */
+.wishlist-heart-pop {
+  animation: heartPulse 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+

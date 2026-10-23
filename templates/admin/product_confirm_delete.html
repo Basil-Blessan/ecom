@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Confirm SKU Removal | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[500px] mx-auto px-4 py-16">
+  <div class="bg-surface-container-low border border-red-300 rounded-xl p-8 shadow-lg space-y-6 text-center">
+    <div class="w-16 h-16 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto">
+      <span class="material-symbols-outlined text-3xl">warning</span>
+    </div>
+
+    <div class="space-y-2">
+      <h1 class="font-serif text-2xl font-bold text-primary">Confirm Harvest SKU Deletion</h1>
+      <p class="text-xs text-on-surface-variant font-mono">
+        Safety Confirmation Prompt (SRS Section 5.2). Are you certain you want to remove <strong>{{ product.name }}</strong> (Lot: {{ product.batch_lot }}) from the catalog?
+      </p>
+    </div>
+
+    <form method="POST" class="pt-2 flex items-center justify-center gap-4 font-mono text-xs">
+      {% csrf_token %}
+      <a href="{% url 'admin_products' %}" class="px-5 py-2.5 rounded border border-outline-variant bg-white text-on-surface hover:bg-surface">
+        Cancel &amp; Retain
+      </a>
+      <button type="submit" class="bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-2.5 rounded transition-colors shadow">
+        Confirm Permanent Deletion
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

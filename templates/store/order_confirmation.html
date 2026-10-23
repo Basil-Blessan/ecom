@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[800px] mx-auto px-4 sm:px-6 py-16 text-center space-y-6">
+  
+  <div class="w-16 h-16 rounded-full bg-[#EDF7ED] border border-[#BFE0C8] text-[#22543D] flex items-center justify-center mx-auto shadow-sm">
+    <span class="material-symbols-outlined text-3xl">check</span>
+  </div>
+
+  <div class="space-y-2">
+    <span class="font-mono text-xs uppercase tracking-widest text-secondary font-semibold">Transaction Committed</span>
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary">Order #{{ order.id|stringformat:"05d" }} Confirmed!</h1>
+    <p class="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
+      Thank you for purchasing directly from our highland estate growers. Your harvest lots are now queued in our nitrogen packaging facility.
+    </p>
+  </div>
+
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl p-6 text-left space-y-4">
+    <div class="flex items-center justify-between pb-3 border-b border-outline-variant font-mono text-xs">
+      <span class="text-outline">Order Date: {{ order.order_date|date:"d M Y, h:i A" }}</span>
+      <span class="herb-badge bg-[#FEF9EE] text-[#9A6A15] border border-[#F6E3B5]">{{ order.get_order_status_display }}</span>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <p class="font-mono text-outline uppercase text-[10px]">Consignee Shipping Address</p>
+      <p class="font-semibold text-primary">{{ order.delivery_address }}</p>
+    </div>
+
+    <div class="pt-2 border-t border-outline-variant divide-y divide-outline-variant">
+      {% for item in items %}
+      <div class="py-2.5 flex items-center justify-between text-xs font-mono">
+        <div>
+          <span class="font-sans font-bold text-primary">{{ item.product_name }}</span>
+          <span class="text-outline text-[11px]">({{ item.quantity }}x &bull; {{ item.package_weight }})</span>
+        </div>
+        <span class="font-bold text-primary">₹{{ item.line_total }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-xs font-bold text-primary">
+      <span>Total Charged ({{ order.payment_method }})</span>
+      <span class="font-serif text-xl">₹{{ order.total_amount }}</span>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+    <a href="{% url 'order_tracking' order.id %}" class="bg-primary hover:bg-secondary text-white px-6 py-3 rounded text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-2 shadow">
+      <span class="material-symbols-outlined text-[18px]">local_shipping</span>
+      <span>Track Fulfillment Timeline</span>
+    </a>
+    <a href="{% url 'catalog' %}" class="px-6 py-3 rounded text-xs font-mono font-semibold uppercase text-primary border border-outline-variant hover:bg-surface">
+      Return to Harvest Catalog
+    </a>
+  </div>
+
+</div>
+{% endblock %}

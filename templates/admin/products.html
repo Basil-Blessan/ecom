@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Warehouse Stock &amp; Inventory | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8 space-y-6">
+  
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-outline mb-1">
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+        <span>/</span>
+        <span class="text-primary font-semibold">Inventory Ledger</span>
+      </div>
+      <h1 class="font-serif text-3xl font-bold text-primary">Warehouse Catalog &amp; Stock Ledger</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Manage SKU weights, batch lot identifiers, safety stock levels, and AGMARK grades.</p>
+    </div>
+
+    <a href="{% url 'admin_product_add' %}" class="bg-secondary hover:bg-secondary-container text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 shadow transition-colors">
+      <span class="material-symbols-outlined text-[16px]">add</span>
+      Add New Harvest SKU
+    </a>
+  </div>
+
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
+          <tr>
+            <th class="p-3.5">SKU Name</th>
+            <th class="p-3.5">Taxonomy</th>
+            <th class="p-3.5">Batch Lot Code</th>
+            <th class="p-3.5">Pack Size</th>
+            <th class="p-3.5">Unit Price</th>
+            <th class="p-3.5">Cellar Stock</th>
+            <th class="p-3.5">Threshold State</th>
+            <th class="p-3.5">Quick Stock</th>
+            <th class="p-3.5">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant bg-white">
+          {% for p in products %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-3.5 font-sans">
+              <a href="{% url 'admin_product_edit' p.id %}" class="font-serif font-bold text-primary hover:text-secondary text-sm block">{{ p.name }}</a>
+              <span class="text-[11px] font-mono text-outline italic">{{ p.botanical_name|default:"" }}</span>
+            </td>
+            <td class="p-3.5">{{ p.category.category_name }}</td>
+            <td class="p-3.5 text-secondary font-bold">{{ p.batch_lot }}</td>
+            <td class="p-3.5">{{ p.package_weight }}</td>
+            <td class="p-3.5 font-bold text-primary text-sm">₹{{ p.price }}</td>
+            <td class="p-3.5 font-bold text-sm {% if p.stock_quantity <= 15 %}text-red-700{% else %}text-[#22543D]{% endif %}">
+              {{ p.stock_quantity }} units
+            </td>
+            <td class="p-3.5">
+              {% if p.stock_quantity <= 10 %}
+              <span class="herb-badge bg-red-100 text-red-800 border border-red-200">CRITICAL LOW</span>
+              {% elif p.stock_quantity <= 25 %}
+              <span class="herb-badge bg-[#FEF9EE] text-[#9A6A15] border border-[#F6E3B5]">LOW STOCK</span>
+              {% else %}
+              <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8]">OPTIMAL</span>
+              {% endif %}
+            </td>
+            <td class="p-3.5">
+              <div class="flex items-center gap-1">
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="adjust_stock" value="1">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <input type="hidden" name="delta" value="-5">
+                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold">-5</button>
+                </form>
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="adjust_stock" value="1">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <input type="hidden" name="delta" value="5">
+                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold">+5</button>
+                </form>
+              </div>
+            </td>
+            <td class="p-3.5">
+              <div class="flex items-center gap-2">
+                <a href="{% url 'admin_product_edit' p.id %}" class="p-1 text-primary hover:text-secondary" title="Edit">
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                </a>
+                <a href="{% url 'admin_product_delete' p.id %}" class="p-1 text-red-600 hover:text-red-800" title="Delete">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[900px] mx-auto px-4 sm:px-6 py-10">
+  
+  <div class="flex items-center gap-2 text-xs font-mono text-outline mb-2">
+    <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+    <span>/</span>
+    <a href="{% url 'admin_products' %}" class="hover:text-secondary">Catalog</a>
+    <span>/</span>
+    <span class="text-primary font-semibold">{{ title }}</span>
+  </div>
+
+  <div class="bg-surface-container-low border border-outline-variant rounded-xl p-8 shadow-sm space-y-6">
+    <div class="border-b border-outline-variant pb-4">
+      <h1 class="font-serif text-2xl font-bold text-primary">{{ title }}</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Maintain spice specifications in accordance with 3NF spice_products table.</p>
+    </div>
+
+    <form method="POST" class="space-y-4 text-xs font-mono">
+      {% csrf_token %}
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Commercial Product Name</label>
+          {{ form.name }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Category &amp; Origin</label>
+          {{ form.category }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Botanical Latin Name</label>
+          {{ form.botanical_name }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Base Package Weight</label>
+          {{ form.package_weight }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Price (₹ INR)</label>
+          {{ form.price }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Stock Quantity (Units)</label>
+          {{ form.stock_quantity }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Harvest Lot Number</label>
+          {{ form.batch_lot }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">AGMARK Certified Grade</label>
+          {{ form.harvest_grade }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Piperine / Volatiles %</label>
+          {{ form.piperine_percent }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Peak Elevation</label>
+          {{ form.altitude }}
+        </div>
+        <div>
+          <label class="block uppercase font-bold text-primary mb-1">Curing Cycle</label>
+          {{ form.curing_time }}
+        </div>
+      </div>
+
+      <div>
+        <label class="block uppercase font-bold text-primary mb-1">Botanical Description &amp; Terroir Profile</label>
+        {{ form.description }}
+      </div>
+
+      <div>
+        <label class="block uppercase font-bold text-primary mb-1">Image Asset URL</label>
+        {{ form.image_url }}
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        {{ form.is_active }}
+        <label for="{{ form.is_active.id_for_label }}" class="text-primary font-bold uppercase">Active in Public Storefront</label>
+      </div>
+
+      <div class="pt-6 border-t border-outline-variant flex items-center gap-4">
+        <button type="submit" class="bg-primary hover:bg-secondary text-white px-6 py-2.5 rounded font-bold uppercase transition-colors shadow">
+          Persist Harvest SKU
+        </button>
+        <a href="{% url 'admin_products' %}" class="px-5 py-2.5 border border-outline-variant rounded text-on-surface hover:bg-surface">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

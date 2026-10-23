@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}My Account &amp; Orders | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10 space-y-10">
+  
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
+    <div>
+      <span class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Customer Ledger &bull; {{ user.role|upper }}</span>
+      <h1 class="font-serif text-3xl font-bold text-primary tracking-tight mt-1">{{ user.full_name }}</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">{{ user.email }} &bull; {{ user.phone_number|default:"No contact phone logged" }}</p>
+    </div>
+    <div class="flex items-center gap-3">
+      {% if user.is_admin_user %}
+      <a href="{% url 'admin_dashboard' %}" class="bg-primary text-secondary-fixed text-xs font-mono font-semibold px-4 py-2 rounded flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">dashboard</span>
+        Estate Admin Console
+      </a>
+      {% endif %}
+      <a href="{% url 'logout' %}" class="text-xs font-mono text-red-700 hover:underline px-3 py-2 border border-red-200 rounded bg-red-50">Sign Out</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- Left: Past Orders Manifest (8 cols) -->
+    <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-6 space-y-4">
+      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Historical Order Transactions (spice_orders table)</h2>
+
+      {% if orders %}
+      <div class="divide-y divide-outline-variant">
+        {% for o in orders %}
+        <div class="py-4 first:pt-0 last:pb-0 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
+            <div>
+              <span class="font-serif text-base font-bold text-primary">Order #{{ o.id|stringformat:"05d" }}</span>
+              <span class="text-outline font-mono text-[11px] ml-2">{{ o.order_date|date:"d M Y, h:i A" }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="herb-badge {% if o.order_status == 'delivered' %}bg-[#EDF7ED] text-[#22543D]{% elif o.order_status == 'shipped' %}bg-[#FAF2FA] text-[#7A3E7B]{% elif o.order_status == 'packed' %}bg-[#F0F8FA] text-[#235A6E]{% else %}bg-[#FEF9EE] text-[#9A6A15]{% endif %}">
+                {{ o.get_order_status_display }}
+              </span>
+              <a href="{% url 'order_tracking' o.id %}" class="text-xs font-mono font-semibold text-secondary hover:underline flex items-center gap-0.5">
+                <span>Track</span>
+                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <p class="text-xs text-on-surface-variant font-mono truncate">Delivery: {{ o.delivery_address }}</p>
+
+          <div class="flex items-center justify-between text-xs font-mono pt-1">
+            <span class="text-outline">{{ o.items.count }} Line Items &bull; {{ o.payment_method }}</span>
+            <span class="font-bold text-sm text-primary">₹{{ o.total_amount }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="py-8 text-center text-xs text-outline italic">No past order logs found. Place your first highland spice order today!</p>
+      {% endif %}
+    </div>
+
+    <!-- Right: Shipping Addresses (4 cols) -->
+    <div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-6 space-y-6">
+      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Shipping Addresses (user_addresses)</h2>
+
+      <div class="space-y-3">
+        {% for addr in addresses %}
+        <div class="p-3.5 bg-white rounded-lg border border-outline-variant text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-primary">Location #{{ forloop.counter }}</span>
+            {% if addr.is_default %}
+            <span class="herb-badge bg-[#EDF7ED] text-[#22543D] text-[9px]">Default</span>
+            {% else %}
+            <a href="{% url 'address_set_default' addr.id %}" class="text-[10px] text-secondary hover:underline font-mono">Make Default</a>
+            {% endif %}
+          </div>
+          <p class="text-on-surface">{{ addr.address }}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-mono text-outline">PIN: {{ addr.pincode }}</span>
+            <a href="{% url 'address_delete' addr.id %}" class="text-red-600 hover:text-red-800 text-[11px] font-mono">Delete</a>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-xs text-outline italic">No addresses saved yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Add Address Form -->
+      <div class="pt-4 border-t border-outline-variant">
+        <h3 class="font-serif text-sm font-bold text-primary mb-3">Add Consignment Destination</h3>
+        <form method="POST" action="{% url 'account' %}" class="space-y-3">
+          {% csrf_token %}
+          <input type="hidden" name="add_address" value="1">
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-primary mb-1">Physical Address</label>
+            {{ address_form.address }}
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-primary mb-1">Postal PIN Code</label>
+            {{ address_form.pincode }}
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            {{ address_form.is_default }}
+            <label for="{{ address_form.is_default.id_for_label }}" class="text-on-surface">Set as primary default</label>
+          </div>
+          <button type="submit" class="w-full bg-primary hover:bg-secondary text-white py-2 text-xs font-mono font-semibold uppercase rounded transition-colors">
+            Save Address
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Rockland Spices | Single-Origin Malabar & Idukki Harvests{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Direct-to-consumer authentic highland spices from Idukki and Malabar. Certified AGMARK Extra Bold green cardamom, Tellicherry black pepper, and high-curcumin turmeric.{% endblock %}">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#032119',
+            'primary-container': '#1A362D',
+            'primary-fixed': '#caeadc',
+            'primary-fixed-dim': '#aecdc0',
+            secondary: '#a14009',
+            'secondary-container': '#fd844c',
+            'secondary-fixed': '#ffdbcd',
+            tertiary: '#301500',
+            'amber-gold': '#D97706',
+            background: '#FDFBF7',
+            surface: '#FDFBF7',
+            'surface-container-low': '#F7F4EC',
+            'surface-container': '#EFECE3',
+            'surface-container-high': '#E0EAE5',
+            'surface-container-lowest': '#FFFFFF',
+            'on-surface': '#141D1B',
+            'on-surface-variant': '#414845',
+            'on-primary': '#FFFFFF',
+            'on-secondary': '#FFFFFF',
+            outline: '#727975',
+            'outline-variant': '#E5DFD5',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/static/css/custom.css">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-[#FDFBF7] text-[#141D1B] font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Terroir Ribbon Banner -->
+  <div class="bg-primary text-[#caeadc] py-2 px-4 text-xs font-medium tracking-wider uppercase text-center border-b border-[#1A362D]">
+    <div class="max-w-[1360px] mx-auto flex items-center justify-between">
+      <span class="hidden sm:inline">Western Ghats Estate Harvests</span>
+      <p class="mx-auto text-center">Direct from Idukki &amp; Wayanad Estates &bull; AGMARK Certified Pure Single-Origin Spices &bull; Free Shipping over ?1,999</p>
+      <span class="hidden sm:inline">Lot Verified Nitrogen Packaging</span>
+    </div>
+  </div>
+
+  <!-- Primary Header & Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-outline-variant shadow-sm">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo & Monogram -->
+      <a href="{% url 'home' %}" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded bg-primary flex items-center justify-center text-secondary-fixed font-serif font-bold text-xl shadow-sm border border-secondary/30 group-hover:scale-105 transition-transform">
+          R
+        </div>
+        <div class="flex flex-col">
+          <span class="font-serif text-2xl font-bold text-primary tracking-tight leading-none group-hover:text-secondary transition-colors">Rockland Spices</span>
+          <span class="font-mono text-[10px] uppercase text-secondary tracking-widest mt-0.5">Malabar &bull; Est. 1928</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-1 font-medium text-sm">
+        <a href="{% url 'home' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Home</a>
+        <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Shop Spices</a>
+        <a href="{% url 'catalog' %}?category=4" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Single Origins</a>
+        <a href="{% url 'home' %}#terroir-story" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Our Terroir</a>
+        {% if user.is_authenticated and user.orders.first %}
+        <a href="{% url 'order_tracking' user.orders.first.id %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Order Tracking</a>
+        {% else %}
+        <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Harvest Lots</a>
+        {% endif %}
+        {% if user.is_authenticated and user.is_admin_user %}
+        <a href="{% url 'admin_dashboard' %}" class="ml-2 px-3 py-1.5 rounded bg-primary text-secondary-fixed text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1 hover:bg-primary-container transition-colors">
+          <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+          Estate Admin
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- Search & User Utilities -->
+      <div class="flex items-center gap-3">
+        
+        <!-- Search bar input -->
+        <form action="{% url 'catalog' %}" method="GET" class="hidden md:flex items-center bg-surface-container-low border border-outline-variant rounded-lg px-3 py-1.5 gap-2 focus-within:border-secondary focus-within:bg-white transition-all">
+          <span class="material-symbols-outlined text-outline text-[18px]">search</span>
+          <input id="global-search-input" name="q" value="{{ request.GET.q|default:'' }}" class="bg-transparent font-sans text-xs text-on-surface placeholder:text-outline focus:outline-none w-36 lg:w-48" placeholder="Search cloves, cardamom..." type="text">
+          <kbd class="font-mono text-[10px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded border border-outline-variant">?K</kbd>
+        </form>
+
+        <!-- Wishlist Icon Badge -->
+        <a href="{% url 'wishlist' %}" class="relative p-2 text-on-surface hover:text-secondary hover:bg-surface-container-low rounded-full transition-colors" title="My Wishlist">
+          <span id="nav-wishlist-icon" class="material-symbols-outlined text-[22px] {% if nav_wishlist_count > 0 %}text-secondary fill-icon{% endif %}">{% if nav_wishlist_count > 0 %}favorite{% else %}favorite_border{% endif %}</span>
+          <span id="nav-wishlist-badge" class="{% if nav_wishlist_count == 0 %}hidden{% endif %} absolute top-0 right-0 bg-primary text-secondary-fixed font-mono text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{{ nav_wishlist_count }}</span>
+        </a>
+
+        <!-- Cart Shopping Bag Badge -->
+        <a href="{% url 'cart' %}" class="relative p-2 text-on-surface hover:text-secondary hover:bg-surface-container-low rounded-full transition-colors" title="Harvest Basket">
+          <span class="material-symbols-outlined text-[24px]">local_mall</span>
+          {% if nav_cart_count > 0 %}
+          <span class="absolute top-0 right-0 bg-secondary text-white font-mono text-[11px] w-5 h-5 rounded-full flex items-center justify-center font-bold shadow-sm">{{ nav_cart_count }}</span>
+          {% endif %}
+        </a>
+
+        <!-- User Authentication & Account Menu -->
+        <div class="relative group">
+          {% if user.is_authenticated %}
+          <button class="flex items-center gap-2 p-1.5 rounded-full hover:bg-surface-container-low transition-colors">
+            <div class="w-8 h-8 rounded-full bg-primary-container text-secondary-fixed flex items-center justify-center font-bold text-xs font-mono border border-secondary/30">
+              {{ user.full_name|slice:":1"|upper }}
+            </div>
+            <span class="hidden xl:inline text-xs font-medium text-on-surface">{{ user.full_name|truncatechars:15 }}</span>
+            <span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+          </button>
+          
+          <!-- Dropdown menu -->
+          <div class="absolute right-0 mt-1 w-52 bg-white border border-outline-variant rounded-lg shadow-xl py-2 hidden group-hover:block group-focus-within:block z-50">
+            <div class="px-4 py-2 border-b border-outline-variant text-xs">
+              <p class="font-semibold text-primary">{{ user.full_name }}</p>
+              <p class="text-on-surface-variant font-mono text-[11px] truncate">{{ user.email }}</p>
+            </div>
+            <a href="{% url 'account' %}" class="flex items-center gap-2 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px] text-secondary">person</span>
+              My Account & Addresses
+            </a>
+            <a href="{% url 'wishlist' %}" class="flex items-center gap-2 px-4 py-2 text-xs text-on-surface hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px] text-secondary fill-icon">favorite</span>
+              <span>Saved Wishlist (<span class="dropdown-wishlist-count">{{ nav_wishlist_count }}</span>)</span>
+            </a>
+            {% if user.is_admin_user %}
+            <div class="border-t border-outline-variant my-1"></div>
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-primary hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px] text-primary">dashboard</span>
+              Estate Admin Console
+            </a>
+            <a href="/django-admin/" target="_blank" class="flex items-center gap-2 px-4 py-2 text-xs text-on-surface-variant hover:bg-surface-container-low">
+              <span class="material-symbols-outlined text-[16px]">settings</span>
+              Django Superuser Admin
+            </a>
+            {% endif %}
+            <div class="border-t border-outline-variant my-1"></div>
+            <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 text-xs text-red-700 hover:bg-red-50">
+              <span class="material-symbols-outlined text-[16px]">logout</span>
+              Sign Out
+            </a>
+          </div>
+          {% else %}
+          <div class="flex items-center gap-2">
+            <a href="{% url 'login' %}" class="text-xs font-semibold px-3 py-1.5 rounded hover:text-secondary text-primary transition-colors">Log In</a>
+            <a href="{% url 'register' %}" class="text-xs font-semibold px-3 py-1.5 rounded bg-primary text-secondary-fixed hover:bg-primary-container transition-colors">Register</a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Mobile hamburger -->
+        <button id="mobile-menu-toggle" class="lg:hidden p-2 text-primary hover:bg-surface-container-low rounded">
+          <span class="material-symbols-outlined text-[24px]">menu</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu-dropdown" class="hidden lg:hidden border-t border-outline-variant bg-surface-container-low px-4 py-3 space-y-2">
+      <a href="{% url 'home' %}" class="block py-1.5 text-sm font-medium text-primary">Home</a>
+      <a href="{% url 'catalog' %}" class="block py-1.5 text-sm font-medium text-primary">Shop Spices</a>
+      <a href="{% url 'catalog' %}?category=4" class="block py-1.5 text-sm font-medium text-primary">Single Origins</a>
+      <a href="{% url 'home' %}#terroir-story" class="block py-1.5 text-sm font-medium text-primary">Our Terroir</a>
+      <a href="{% url 'wishlist' %}" class="block py-1.5 text-sm font-medium text-primary">Wishlist (<span class="mobile-wishlist-count">{{ nav_wishlist_count }}</span>)</a>
+      {% if user.is_authenticated and user.is_admin_user %}
+      <a href="{% url 'admin_dashboard' %}" class="block py-1.5 text-sm font-semibold text-secondary">Estate Admin Console</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Flash Messages / Notification Banners -->
+  <div id="toast-container" class="max-w-[1360px] mx-auto px-4 sm:px-6 pt-4 w-full">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="toast-alert mb-2 p-3.5 rounded-lg border text-sm flex items-center justify-between shadow-sm {% if message.tags == 'success' %}bg-[#EDF7ED] border-[#BFE0C8] text-[#22543D]{% elif message.tags == 'error' %}bg-[#FDF2F2] border-[#F8B4B4] text-[#9B1C1C]{% elif message.tags == 'warning' %}bg-[#FEF9EE] border-[#F6E3B5] text-[#9A6A15]{% else %}bg-[#F0F8FA] border-[#C6E2E9] text-[#235A6E]{% endif %}">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-[20px]">
+          {% if message.tags == 'success' %}check_circle{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}
+        </span>
+        <span>{{ message }}</span>
+      </div>
+      <button onclick="this.parentElement.remove()" class="text-xs opacity-70 hover:opacity-100">&times;</button>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Botanical Artisan Estate Footer -->
+  <footer class="w-full bg-[#1A362D] text-[#EFECE3] border-t border-[#032119] pt-14 pb-8 mt-20">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+        
+        <!-- Brand Provenance -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-primary text-secondary-fixed flex items-center justify-center font-serif font-bold text-lg border border-secondary/40">
+              R
+            </div>
+            <span class="font-serif text-2xl font-bold text-white tracking-tight">Rockland Spices</span>
+          </div>
+          <p class="font-sans text-sm text-[#caeadc]/80 leading-relaxed max-w-sm">
+            Curators of rare, high-altitude spice varietals cultivated along the misty slopes of the Western Ghats. Certified pure single-origin harvests directly sourced from heritage Idukki planters since 1928.
+          </p>
+          <div class="inline-flex items-center gap-2 bg-[#032119]/80 border border-secondary/30 px-3 py-1.5 rounded text-xs text-[#caeadc]">
+            <span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider">AGMARK Grade Special Certified</span>
+          </div>
+        </div>
+
+        <!-- Harvest Catalog Links -->
+        <div class="space-y-3">
+          <h4 class="font-serif text-lg font-semibold text-white">Harvest Catalog</h4>
+          <ul class="space-y-2 text-xs text-[#caeadc]/75">
+            <li><a href="{% url 'catalog' %}?category=1" class="hover:text-secondary-fixed transition-colors">Whole Spices</a></li>
+            <li><a href="{% url 'catalog' %}?category=2" class="hover:text-secondary-fixed transition-colors">Ground Powders</a></li>
+            <li><a href="{% url 'catalog' %}?category=3" class="hover:text-secondary-fixed transition-colors">Artisanal Blends</a></li>
+            <li><a href="{% url 'catalog' %}?category=4" class="hover:text-secondary-fixed transition-colors">Estate Pepper Reserve</a></li>
+            <li><a href="{% url 'catalog' %}?q=Cardamom" class="hover:text-secondary-fixed transition-colors">Wild Forest Cardamom</a></li>
+          </ul>
+        </div>
+
+        <!-- Estate Provenance Links -->
+        <div class="space-y-3">
+          <h4 class="font-serif text-lg font-semibold text-white">Estate Provenance</h4>
+          <ul class="space-y-2 text-xs text-[#caeadc]/75">
+            <li><a href="{% url 'catalog' %}?region=Idukki Cloud Belt" class="hover:text-secondary-fixed transition-colors">Idukki Cloud Belt (1,240m)</a></li>
+            <li><a href="{% url 'catalog' %}?region=Wayanad Foothills" class="hover:text-secondary-fixed transition-colors">Wayanad Valley Soils</a></li>
+            <li><a href="{% url 'catalog' %}?region=Nedumkandam Micro-Lots" class="hover:text-secondary-fixed transition-colors">Nedumkandam Micro-Lots</a></li>
+            <li><a href="{% url 'home' %}#terroir-story" class="hover:text-secondary-fixed transition-colors">Volatiles & Piperine Testing</a></li>
+            <li><a href="{% url 'home' %}#terroir-story" class="hover:text-secondary-fixed transition-colors">Fair Grower Guild</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Desk Links -->
+        <div class="space-y-3">
+          <h4 class="font-serif text-lg font-semibold text-white">Customer Desk</h4>
+          <ul class="space-y-2 text-xs text-[#caeadc]/75">
+            {% if user.is_authenticated and user.orders.first %}
+            <li><a href="{% url 'order_tracking' user.orders.first.id %}" class="hover:text-secondary-fixed transition-colors">Order Tracking</a></li>
+            {% endif %}
+            <li><a href="{% url 'account' %}" class="hover:text-secondary-fixed transition-colors">Shipping & Freshness Guarantee</a></li>
+            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">HORECA & Bulk Inquiries</a></li>
+            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">Planter Desk Support</a></li>
+            {% if user.is_authenticated and user.is_admin_user %}
+            <li><a href="{% url 'admin_dashboard' %}" class="text-secondary-fixed font-semibold hover:underline">Estate Management Console</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Legal & Certifications Bar -->
+      <div class="pt-6 border-t border-[#032119]/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#caeadc]/60">
+        <p>&copy; 2026 Rockland Spices Private Limited. Fort Kochi &amp; Nedumkandam Estates. Prepared for MCA Mini-Project.</p>
+        <div class="flex items-center gap-6 font-mono text-[11px]">
+          <span class="text-secondary-fixed">AGMARK Reg. 4882/KL</span>
+          <span>FSSAI Lic. 10018042004123</span>
+          <span>3NF Schema Verified</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

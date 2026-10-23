@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% block title %}Estate Operations Console | Rockland Spices{% endblock %}
+
+{% block content %}
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8 space-y-8">
+  
+  <!-- Operations Console Banner -->
+  <div class="bg-primary text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl border border-primary-container">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded text-xs font-mono text-secondary-fixed">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Plantation Operations Terminal v2.4-DJ &bull; Nedumkandam HQ</span>
+      </div>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">Estate Operations &amp; Fulfillment Console</h1>
+      <p class="text-xs text-primary-fixed-dim font-sans max-w-xl">
+        Central management dashboard summarizing store metrics: active orders to pack, low stock alerts, pending payment confirmations, and aggregate revenue figures.
+      </p>
+    </div>
+
+    <!-- Quick Navigation Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{% url 'admin_product_add' %}" class="bg-secondary hover:bg-secondary-container text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 shadow transition-colors">
+        <span class="material-symbols-outlined text-[16px]">add_circle</span>
+        Register Harvest Lot
+      </a>
+      <a href="{% url 'admin_orders' %}" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 border border-white/20 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">local_shipping</span>
+        Fulfillment Queue
+      </a>
+      <a href="{% url 'admin_inquiries' %}" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 border border-white/20 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">mail</span>
+        Direct Inquiries
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Metrics Cards (4 Grid) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    
+    <!-- Card 1: Total Revenue -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase">Aggregate Revenue</span>
+        <span class="material-symbols-outlined text-secondary text-[20px]">payments</span>
+      </div>
+      <p class="font-serif text-3xl font-bold text-primary">₹{{ total_revenue }}</p>
+      <p class="text-[11px] text-[#22543D] font-mono font-medium flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px]">trending_up</span>
+        Settled via Escrow
+      </p>
+    </div>
+
+    <!-- Card 2: Active Orders -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase">Active Orders to Pack</span>
+        <span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
+      </div>
+      <p class="font-serif text-3xl font-bold text-primary">{{ active_orders_count }}</p>
+      <p class="text-[11px] text-[#9A6A15] font-mono font-medium flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px]">pending_actions</span>
+        Pending Courier Despatch
+      </p>
+    </div>
+
+    <!-- Card 3: Stock Threshold Alerts -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase">Stock Threshold Warnings</span>
+        <span class="material-symbols-outlined text-red-600 text-[20px]">warning</span>
+      </div>
+      <p class="font-serif text-3xl font-bold {% if low_stock_count > 0 %}text-red-700{% else %}text-primary{% endif %}">
+        {{ low_stock_count }}
+      </p>
+      <p class="text-[11px] text-outline font-mono">SKUs with &le; 15 units remaining</p>
+    </div>
+
+    <!-- Card 4: Harvest SKUs -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase">Registered Harvest Lots</span>
+        <span class="material-symbols-outlined text-secondary text-[20px]">agriculture</span>
+      </div>
+      <p class="font-serif text-3xl font-bold text-primary">{{ total_products_count }}</p>
+      <p class="text-[11px] text-outline font-mono">{{ total_customers_count }} Registered Customers</p>
+    </div>
+
+  </div>
+
+  <!-- Section 1: Recent Orders Fulfillment Table -->
+  <section class="bg-surface-container-low border border-outline-variant rounded-xl shadow-sm overflow-hidden space-y-4 p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-outline-variant">
+      <div>
+        <h2 class="font-serif text-xl font-bold text-primary">Active Fulfillment Orders Queue</h2>
+        <p class="text-xs text-on-surface-variant font-mono">Live feed of pending packaging and courier despatches (spice_orders table)</p>
+      </div>
+      <a href="{% url 'admin_orders' %}" class="text-xs font-mono text-secondary hover:underline font-semibold">View All Orders &rarr;</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-surface-container font-mono uppercase text-outline border-b border-outline-variant">
+          <tr>
+            <th class="p-3">Order ID</th>
+            <th class="p-3">Customer Consignee</th>
+            <th class="p-3">Amount</th>
+            <th class="p-3">Payment</th>
+            <th class="p-3">Fulfillment Status</th>
+            <th class="p-3">Quick Transition Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant bg-white font-mono">
+          {% for ord in recent_orders %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-3 font-bold text-primary">
+              <a href="{% url 'order_tracking' ord.id %}" class="hover:text-secondary">#{{ ord.id|stringformat:"05d" }}</a>
+            </td>
+            <td class="p-3 font-sans">
+              <p class="font-semibold text-primary">{{ ord.user.full_name }}</p>
+              <p class="text-[11px] text-outline truncate max-w-xs">{{ ord.delivery_address }}</p>
+            </td>
+            <td class="p-3 font-bold text-primary">₹{{ ord.total_amount }}</td>
+            <td class="p-3">
+              <span class="herb-badge {% if ord.payment_status == 'completed' %}bg-[#EDF7ED] text-[#22543D]{% else %}bg-[#FEF9EE] text-[#9A6A15]{% endif %}">
+                {{ ord.payment_method }} &bull; {{ ord.payment_status }}
+              </span>
+            </td>
+            <td class="p-3">
+              <span class="herb-badge {% if ord.order_status == 'delivered' %}bg-[#EDF7ED] text-[#22543D]{% elif ord.order_status == 'shipped' %}bg-[#FAF2FA] text-[#7A3E7B]{% elif ord.order_status == 'packed' %}bg-[#F0F8FA] text-[#235A6E]{% else %}bg-[#FEF9EE] text-[#9A6A15]{% endif %}">
+                {{ ord.get_order_status_display }}
+              </span>
+            </td>
+            <td class="p-3">
+              <form action="{% url 'admin_orders' %}" method="POST" class="flex items-center gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="order_id" value="{{ ord.id }}">
+                <select name="order_status" onchange="this.form.submit()" class="text-[11px] font-mono py-1 px-2 rounded border border-outline-variant bg-surface focus:outline-none focus:border-secondary">
+                  <option value="pending" {% if ord.order_status == 'pending' %}selected{% endif %}>Pending</option>
+                  <option value="packed" {% if ord.order_status == 'packed' %}selected{% endif %}>Packed</option>
+                  <option value="shipped" {% if ord.order_status == 'shipped' %}selected{% endif %}>Shipped</option>
+                  <option value="delivered" {% if ord.order_status == 'delivered' %}selected{% endif %}>Delivered</option>
+                  <option value="cancelled" {% if ord.order_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: Warehouse Stock & Inventory Batch Thresholds Table -->
+  <section class="bg-surface-container-low border border-outline-variant rounded-xl shadow-sm overflow-hidden space-y-4 p-6" id="inventory-table">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-outline-variant">
+      <div>
+        <h2 class="font-serif text-xl font-bold text-primary">Warehouse Stock &amp; Batch Thresholds</h2>
+        <p class="text-xs text-on-surface-variant font-mono">Safety limits and real-time cellar stock monitoring (spice_products table)</p>
+      </div>
+      <a href="{% url 'admin_products' %}" class="text-xs font-mono text-secondary hover:underline font-semibold">Manage All SKUs &rarr;</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs font-mono">
+        <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
+          <tr>
+            <th class="p-3">Harvest SKU &amp; Lot</th>
+            <th class="p-3">Category</th>
+            <th class="p-3">Pack Grammage</th>
+            <th class="p-3">Price</th>
+            <th class="p-3">Cellar Stock Level</th>
+            <th class="p-3">Threshold Status</th>
+            <th class="p-3">Quick Stock Adjust</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant bg-white">
+          {% for prod in inventory_table %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="p-3">
+              <a href="{% url 'admin_product_edit' prod.id %}" class="font-serif font-bold text-primary hover:text-secondary text-sm block font-sans">{{ prod.name }}</a>
+              <span class="text-secondary text-[11px]">{{ prod.batch_lot }}</span>
+            </td>
+            <td class="p-3">{{ prod.category.category_name }}</td>
+            <td class="p-3">{{ prod.package_weight }}</td>
+            <td class="p-3 font-bold text-primary">₹{{ prod.price }}</td>
+            <td class="p-3 font-bold text-sm {% if prod.stock_quantity <= 15 %}text-red-700{% else %}text-[#22543D]{% endif %}">
+              {{ prod.stock_quantity }} units
+            </td>
+            <td class="p-3">
+              {% if prod.stock_quantity <= 10 %}
+              <span class="herb-badge bg-red-100 text-red-800 border border-red-200">CRITICAL LOW</span>
+              {% elif prod.stock_quantity <= 25 %}
+              <span class="herb-badge bg-[#FEF9EE] text-[#9A6A15] border border-[#F6E3B5]">RESTOCK ALERT</span>
+              {% else %}
+              <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8]">OPTIMAL</span>
+              {% endif %}
+            </td>
+            <td class="p-3">
+              <div class="flex items-center gap-1.5">
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="adjust_stock" value="1">
+                  <input type="hidden" name="product_id" value="{{ prod.id }}">
+                  <input type="hidden" name="delta" value="-5">
+                  <button type="submit" class="px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold" title="Decrease stock by 5">-5</button>
+                </form>
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="adjust_stock" value="1">
+                  <input type="hidden" name="product_id" value="{{ prod.id }}">
+                  <input type="hidden" name="delta" value="5">
+                  <button type="submit" class="px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold" title="Increase stock by 5">+5</button>
+                </form>
+                <a href="{% url 'admin_product_edit' prod.id %}" class="ml-2 text-primary hover:text-secondary" title="Edit SKU">
+                  <span class="material-symbols-outlined text-[16px]">edit</span>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
