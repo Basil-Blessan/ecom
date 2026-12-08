@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Harvest Catalog | Rockland Spices{% endblock %}
+{% block title %}Spices from Idukki, Kerala | Rockland Spices{% endblock %}
 
 {% block content %}
 <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10">
@@ -9,15 +9,15 @@
     <div class="flex items-center gap-2 text-xs font-mono text-outline mb-2">
       <a href="{% url 'home' %}" class="hover:text-secondary">Home</a>
       <span>/</span>
-      <span class="text-primary font-semibold">Harvest Catalog</span>
+      <span class="text-primary font-semibold">Spices Catalog</span>
     </div>
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">Single-Origin Spice Catalog</h1>
-        <p class="text-xs sm:text-sm text-on-surface-variant mt-1">High-altitude estate harvests, categorized by terroir region and AGMARK certified grades.</p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight">Spices from Idukki, Kerala</h1>
+        <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Pure, fresh spices harvested directly from our highland farms in Idukki, Kerala.</p>
       </div>
       <p class="font-mono text-xs text-secondary font-semibold bg-surface-container px-3 py-1.5 rounded border border-outline-variant">
-        Showing {{ total_count }} Certified Lots
+        Showing {{ total_count }} Products
       </p>
     </div>
   </div>
@@ -29,41 +29,34 @@
       
       <!-- Search Filter Form -->
       <form method="GET" action="{% url 'catalog' %}" class="space-y-6">
+        {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        {% if selected_region %}
+        <input type="hidden" name="region" value="{{ selected_region }}">
+        {% endif %}
         
         <!-- Keyword Search -->
         <div>
-          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Search Catalog</label>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Search Spices</label>
           <div class="relative">
-            <input type="text" name="q" value="{{ q }}" placeholder="Pepper, cardamom, clove..." class="w-full pl-8 pr-3 py-2 text-xs rounded bg-white border border-outline-variant focus:border-secondary focus:outline-none text-on-surface">
+            <input type="text" name="q" value="{{ q }}" placeholder="Cardamom, pepper, idukki, wayanad..." class="w-full pl-8 pr-3 py-2 text-xs rounded bg-white border border-outline-variant focus:border-secondary focus:outline-none text-on-surface">
             <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-outline text-[16px]">search</span>
           </div>
         </div>
 
-        <!-- Category Filter -->
+        <!-- Category & Origin Filter -->
         <div>
-          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Spice Taxonomy</label>
-          <div class="space-y-1.5 text-xs">
-            <a href="{% url 'catalog' %}?q={{ q }}&region={{ selected_region }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if not selected_category %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
-              All Categories
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Category &amp; Origin</label>
+          <div class="space-y-1 text-xs">
+            <a href="{% url 'catalog' %}?q={{ q }}&sort={{ sort_by }}" class="flex items-center justify-between px-3 py-2 rounded transition-colors {% if not selected_category and not selected_region %}bg-primary text-secondary-fixed font-semibold shadow-sm{% else %}hover:bg-surface text-on-surface{% endif %}">
+              <span>All Spices</span>
+              <span class="text-[10px] opacity-75 font-mono">All</span>
             </a>
             {% for cat in categories %}
-            <a href="{% url 'catalog' %}?category={{ cat.id }}&q={{ q }}&region={{ selected_region }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if selected_category == cat.id|stringformat:'i' %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
-              {{ cat.category_name }}
-            </a>
-            {% endfor %}
-          </div>
-        </div>
-
-        <!-- Terroir Region Filter -->
-        <div>
-          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Highland Terroir</label>
-          <div class="space-y-1.5 text-xs">
-            <a href="{% url 'catalog' %}?category={{ selected_category }}&q={{ q }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if not selected_region %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
-              All Terroir Regions
-            </a>
-            {% for reg in regions %}
-            <a href="{% url 'catalog' %}?region={{ reg }}&category={{ selected_category }}&q={{ q }}&sort={{ sort_by }}" class="block px-2.5 py-1.5 rounded transition-colors {% if selected_region == reg %}bg-primary text-secondary-fixed font-semibold{% else %}hover:bg-surface text-on-surface{% endif %}">
-              {{ reg }}
+            <a href="{% url 'catalog' %}?category={{ cat.id }}&q={{ q }}&sort={{ sort_by }}" class="flex items-center justify-between px-3 py-2 rounded transition-colors {% if selected_category == cat.id|stringformat:'i' or selected_region|lower == cat.category_name|lower or selected_region|lower == cat.origin_region|lower %}bg-primary text-secondary-fixed font-semibold shadow-sm{% else %}hover:bg-surface text-on-surface{% endif %}">
+              <span class="font-medium">{{ cat.category_name }}</span>
+              <span class="text-[10px] font-mono opacity-70">Kerala</span>
             </a>
             {% endfor %}
           </div>
@@ -71,9 +64,9 @@
 
         <!-- Sort Criteria -->
         <div>
-          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Sort Results</label>
+          <label class="block text-xs font-mono uppercase tracking-wider text-primary font-semibold mb-2">Sort By</label>
           <select name="sort" onchange="this.form.submit()" class="w-full px-3 py-2 text-xs rounded bg-white border border-outline-variant focus:border-secondary focus:outline-none text-on-surface">
-            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Harvests First</option>
+            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
             <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
             <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
           </select>
@@ -103,6 +96,11 @@
             <div class="relative aspect-square overflow-hidden bg-surface-container">
               <img src="{{ product.image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <div class="absolute top-2.5 left-2.5 flex flex-col gap-1">
+                {% if product.stock_quantity <= 0 %}
+                <span class="bg-red-700 text-white text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow">
+                  SOLD OUT
+                </span>
+                {% endif %}
                 <span class="bg-primary/95 text-secondary-fixed text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider backdrop-blur border border-white/10">
                   {{ product.harvest_grade|truncatechars:22 }}
                 </span>
@@ -137,7 +135,7 @@
 
               <!-- Dynamic Weight Pills Strip -->
               <div class="pt-2">
-                <label class="block text-[10px] font-mono uppercase text-outline mb-1">Select Packaging Weight:</label>
+                <label class="block text-[10px] font-mono uppercase text-outline mb-1">Select Pack Size:</label>
                 <div class="flex items-center gap-1.5 weight-pill-strip" data-prod-id="{{ product.id }}">
                   <button type="button" class="weight-btn px-2.5 py-1 text-[11px] font-mono rounded border border-outline-variant bg-primary text-white font-semibold" data-multiplier="1" data-label="250g">250g</button>
                   <button type="button" class="weight-btn px-2.5 py-1 text-[11px] font-mono rounded border border-outline-variant bg-surface hover:bg-surface-container text-on-surface" data-multiplier="1.85" data-label="500g">500g</button>
@@ -165,14 +163,21 @@
                 <span class="text-[11px] text-on-surface-variant font-mono weight-label"> / 250g</span>
               </div>
               
+              {% if product.stock_quantity > 0 %}
               <form action="{% url 'add_to_cart' product.id %}" method="POST" class="inline">
                 {% csrf_token %}
                 <input type="hidden" name="selected_weight" class="hidden-weight-input" value="250g">
                 <button type="submit" class="bg-primary hover:bg-secondary text-white px-3 py-1.5 rounded text-xs font-semibold transition-colors flex items-center gap-1 shadow-sm">
                   <span class="material-symbols-outlined text-[15px]">add_shopping_cart</span>
-                  <span>Add</span>
+                  <span>Add to Cart</span>
                 </button>
               </form>
+              {% else %}
+              <span class="px-3 py-1.5 rounded text-xs font-mono font-semibold bg-gray-200 text-gray-700 border border-gray-300 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">block</span>
+                <span>Sold Out</span>
+              </span>
+              {% endif %}
             </div>
           </div>
         </article>
@@ -181,9 +186,9 @@
       {% else %}
       <div class="bg-surface-container-low border border-outline-variant rounded-xl p-12 text-center space-y-3">
         <span class="material-symbols-outlined text-4xl text-outline">search_off</span>
-        <h3 class="font-serif text-xl font-bold text-primary">No Matching Harvest Lots Found</h3>
-        <p class="text-xs text-on-surface-variant max-w-md mx-auto">We could not find any spices matching your criteria. Try loosening search terms or selecting another terroir region.</p>
-        <a href="{% url 'catalog' %}" class="inline-block mt-2 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-4 py-2 rounded">Reset Filters</a>
+        <h3 class="font-serif text-xl font-bold text-primary">No Spices Found</h3>
+        <p class="text-xs text-on-surface-variant max-w-md mx-auto">We could not find any spices matching your criteria. Try searching with different keywords or clearing your filters.</p>
+        <a href="{% url 'catalog' %}" class="inline-block mt-2 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-4 py-2 rounded">Reset All Filters</a>
       </div>
       {% endif %}
 

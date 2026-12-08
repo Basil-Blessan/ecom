@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Manage Fulfillment Orders | Rockland Spices{% endblock %}
+{% block title %}Manage Orders | Rockland Spices{% endblock %}
 
 {% block content %}
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -7,12 +7,12 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant">
     <div>
       <div class="flex items-center gap-2 text-xs font-mono text-outline mb-1">
-        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Admin</a>
         <span>/</span>
-        <span class="text-primary font-semibold">Orders Queue</span>
+        <span class="text-primary font-semibold">Orders</span>
       </div>
-      <h1 class="font-serif text-3xl font-bold text-primary">Consignment Fulfillment Queue</h1>
-      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Transition orders through 4-stage lifecycle: Pending &rarr; Packed &rarr; Shipped &rarr; Delivered</p>
+      <h1 class="font-serif text-3xl font-bold text-primary">Orders Management</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Update order status: Pending &rarr; Packed &rarr; Shipped &rarr; Delivered</p>
     </div>
     
     <!-- Status Filter Pills -->
@@ -31,12 +31,12 @@
         <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
           <tr>
             <th class="p-3.5">Order ID &amp; Date</th>
-            <th class="p-3.5">Customer Consignee</th>
-            <th class="p-3.5">Items Snapshot</th>
-            <th class="p-3.5">Total Charged</th>
-            <th class="p-3.5">Payment Instrument</th>
-            <th class="p-3.5">Fulfillment Stage</th>
-            <th class="p-3.5">Update Stage Action</th>
+            <th class="p-3.5">Customer</th>
+            <th class="p-3.5">Items Ordered</th>
+            <th class="p-3.5">Total Amount</th>
+            <th class="p-3.5">Payment Method</th>
+            <th class="p-3.5">Order Status</th>
+            <th class="p-3.5">Update Status</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-outline-variant bg-white">

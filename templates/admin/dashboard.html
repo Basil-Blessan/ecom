@@ -9,11 +9,11 @@
     <div class="space-y-1">
       <div class="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded text-xs font-mono text-secondary-fixed">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Plantation Operations Terminal v2.4-DJ &bull; Nedumkandam HQ</span>
+        <span>Idukki Estate Admin &bull; Nedumkandam, Kerala</span>
       </div>
-      <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">Estate Operations &amp; Fulfillment Console</h1>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">Store Management Dashboard</h1>
       <p class="text-xs text-primary-fixed-dim font-sans max-w-xl">
-        Central management dashboard summarizing store metrics: active orders to pack, low stock alerts, pending payment confirmations, and aggregate revenue figures.
+        Overview of your Idukki spice store: manage products, track customer orders, view low stock alerts, and reply to messages.
       </p>
     </div>
 
@@ -21,64 +21,90 @@
     <div class="flex flex-wrap items-center gap-3">
       <a href="{% url 'admin_product_add' %}" class="bg-secondary hover:bg-secondary-container text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 shadow transition-colors">
         <span class="material-symbols-outlined text-[16px]">add_circle</span>
-        Register Harvest Lot
+        Add Product
       </a>
       <a href="{% url 'admin_orders' %}" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 border border-white/20 transition-colors">
         <span class="material-symbols-outlined text-[16px]">local_shipping</span>
-        Fulfillment Queue
+        Orders
       </a>
       <a href="{% url 'admin_inquiries' %}" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 border border-white/20 transition-colors">
         <span class="material-symbols-outlined text-[16px]">mail</span>
-        Direct Inquiries
+        Customer Messages
       </a>
     </div>
   </div>
 
-  <!-- KPI Metrics Cards (4 Grid) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <!-- KPI Metrics Cards (6-Card Grid: Sales & Operations) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
     
-    <!-- Card 1: Total Revenue -->
-    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+    <!-- Card 1: Today's Sales -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
       <div class="flex items-center justify-between text-xs font-mono text-outline">
-        <span class="uppercase">Aggregate Revenue</span>
+        <span class="uppercase font-semibold tracking-wider">Today's Sales</span>
+        <span class="material-symbols-outlined text-secondary text-[20px]">today</span>
+      </div>
+      <p class="font-serif text-3xl font-bold text-primary">₹{{ today_sales }}</p>
+      <p class="text-[11px] text-[#22543D] font-mono font-medium flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px]">receipt_long</span>
+        {{ today_orders_count }} Completed Order{{ today_orders_count|pluralize }} Today
+      </p>
+    </div>
+
+    <!-- Card 2: Monthly Sales -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase font-semibold tracking-wider">Monthly Sales</span>
+        <span class="material-symbols-outlined text-secondary text-[20px]">calendar_month</span>
+      </div>
+      <p class="font-serif text-3xl font-bold text-primary">₹{{ monthly_sales }}</p>
+      <p class="text-[11px] text-[#22543D] font-mono font-medium flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px]">insights</span>
+        {{ monthly_orders_count }} Order{{ monthly_orders_count|pluralize }} in {{ current_month_name }}
+      </p>
+    </div>
+
+    <!-- Card 3: Total Revenue -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
+      <div class="flex items-center justify-between text-xs font-mono text-outline">
+        <span class="uppercase font-semibold tracking-wider">Total Revenue</span>
         <span class="material-symbols-outlined text-secondary text-[20px]">payments</span>
       </div>
       <p class="font-serif text-3xl font-bold text-primary">₹{{ total_revenue }}</p>
       <p class="text-[11px] text-[#22543D] font-mono font-medium flex items-center gap-1">
         <span class="material-symbols-outlined text-[14px]">trending_up</span>
-        Settled via Escrow
+        Completed Payments (All Time)
       </p>
     </div>
 
-    <!-- Card 2: Active Orders -->
-    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+    <!-- Card 4: Active Orders -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
       <div class="flex items-center justify-between text-xs font-mono text-outline">
-        <span class="uppercase">Active Orders to Pack</span>
+        <span class="uppercase font-semibold tracking-wider">Active Orders</span>
         <span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
       </div>
       <p class="font-serif text-3xl font-bold text-primary">{{ active_orders_count }}</p>
       <p class="text-[11px] text-[#9A6A15] font-mono font-medium flex items-center gap-1">
         <span class="material-symbols-outlined text-[14px]">pending_actions</span>
-        Pending Courier Despatch
+        To Pack &amp; Ship
       </p>
     </div>
 
-    <!-- Card 3: Stock Threshold Alerts -->
-    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+    <!-- Card 5: Stock Threshold Alerts -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
       <div class="flex items-center justify-between text-xs font-mono text-outline">
-        <span class="uppercase">Stock Threshold Warnings</span>
+        <span class="uppercase font-semibold tracking-wider">Low Stock Alerts</span>
         <span class="material-symbols-outlined text-red-600 text-[20px]">warning</span>
       </div>
       <p class="font-serif text-3xl font-bold {% if low_stock_count > 0 %}text-red-700{% else %}text-primary{% endif %}">
         {{ low_stock_count }}
       </p>
-      <p class="text-[11px] text-outline font-mono">SKUs with &le; 15 units remaining</p>
+      <p class="text-[11px] text-outline font-mono">Products with &le; 15 units remaining</p>
     </div>
 
-    <!-- Card 4: Harvest SKUs -->
-    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2">
+    <!-- Card 6: Harvest SKUs -->
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-5 shadow-sm space-y-2 hover:border-secondary/40 transition-colors">
       <div class="flex items-center justify-between text-xs font-mono text-outline">
-        <span class="uppercase">Registered Harvest Lots</span>
+        <span class="uppercase font-semibold tracking-wider">Total Products</span>
         <span class="material-symbols-outlined text-secondary text-[20px]">agriculture</span>
       </div>
       <p class="font-serif text-3xl font-bold text-primary">{{ total_products_count }}</p>
@@ -91,8 +117,8 @@
   <section class="bg-surface-container-low border border-outline-variant rounded-xl shadow-sm overflow-hidden space-y-4 p-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-outline-variant">
       <div>
-        <h2 class="font-serif text-xl font-bold text-primary">Active Fulfillment Orders Queue</h2>
-        <p class="text-xs text-on-surface-variant font-mono">Live feed of pending packaging and courier despatches (spice_orders table)</p>
+        <h2 class="font-serif text-xl font-bold text-primary">Recent Orders</h2>
+        <p class="text-xs text-on-surface-variant font-mono">Recent orders and delivery status</p>
       </div>
       <a href="{% url 'admin_orders' %}" class="text-xs font-mono text-secondary hover:underline font-semibold">View All Orders &rarr;</a>
     </div>
@@ -102,11 +128,11 @@
         <thead class="bg-surface-container font-mono uppercase text-outline border-b border-outline-variant">
           <tr>
             <th class="p-3">Order ID</th>
-            <th class="p-3">Customer Consignee</th>
+            <th class="p-3">Customer</th>
             <th class="p-3">Amount</th>
             <th class="p-3">Payment</th>
-            <th class="p-3">Fulfillment Status</th>
-            <th class="p-3">Quick Transition Action</th>
+            <th class="p-3">Status</th>
+            <th class="p-3">Action</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-outline-variant bg-white font-mono">
@@ -150,27 +176,27 @@
     </div>
   </section>
 
-  <!-- Section 2: Warehouse Stock & Inventory Batch Thresholds Table -->
+  <!-- Section 2: Product Stock & Inventory Table -->
   <section class="bg-surface-container-low border border-outline-variant rounded-xl shadow-sm overflow-hidden space-y-4 p-6" id="inventory-table">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-outline-variant">
       <div>
-        <h2 class="font-serif text-xl font-bold text-primary">Warehouse Stock &amp; Batch Thresholds</h2>
-        <p class="text-xs text-on-surface-variant font-mono">Safety limits and real-time cellar stock monitoring (spice_products table)</p>
+        <h2 class="font-serif text-xl font-bold text-primary">Product Stock &amp; Inventory</h2>
+        <p class="text-xs text-on-surface-variant font-mono">Monitor and manage product stock levels</p>
       </div>
-      <a href="{% url 'admin_products' %}" class="text-xs font-mono text-secondary hover:underline font-semibold">Manage All SKUs &rarr;</a>
+      <a href="{% url 'admin_products' %}" class="text-xs font-mono text-secondary hover:underline font-semibold">Manage All Products &rarr;</a>
     </div>
 
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs font-mono">
         <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
           <tr>
-            <th class="p-3">Harvest SKU &amp; Lot</th>
+            <th class="p-3">Product Name &amp; Lot</th>
             <th class="p-3">Category</th>
-            <th class="p-3">Pack Grammage</th>
+            <th class="p-3">Pack Size</th>
             <th class="p-3">Price</th>
-            <th class="p-3">Cellar Stock Level</th>
-            <th class="p-3">Threshold Status</th>
-            <th class="p-3">Quick Stock Adjust</th>
+            <th class="p-3">Stock Available</th>
+            <th class="p-3">Stock Status</th>
+            <th class="p-3">Adjust Stock</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-outline-variant bg-white">
@@ -211,7 +237,7 @@
                   <input type="hidden" name="delta" value="5">
                   <button type="submit" class="px-2 py-1 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold" title="Increase stock by 5">+5</button>
                 </form>
-                <a href="{% url 'admin_product_edit' prod.id %}" class="ml-2 text-primary hover:text-secondary" title="Edit SKU">
+                <a href="{% url 'admin_product_edit' prod.id %}" class="ml-2 text-primary hover:text-secondary" title="Update Product">
                   <span class="material-symbols-outlined text-[16px]">edit</span>
                 </a>
               </div>

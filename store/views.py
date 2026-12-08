@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.db.models import Q, Sum, Count, Avg
 from django.http import JsonResponse
 from decimal import Decimal
+from datetime import date
 
 from .models import (
     User, UserAddress, SpiceCategory, SpiceProduct,
@@ -25,7 +26,14 @@ def is_admin_check(user):
 # -------------------------------------------------------------
 
 def home_view(request):
+    emblem = SpiceProduct.objects.filter(
+        Q(name__iexact='Cardamom') | Q(name__icontains='Cardamom'),
+        is_active=True
+    ).first()
     featured_products = SpiceProduct.objects.filter(is_active=True)[:6]
+    if not emblem and featured_products.exists():
+        emblem = featured_products.first()
+
     categories = SpiceCategory.objects.all()
     recent_reviews = ProductReview.objects.select_related('user', 'product').order_by('-created_at')[:4]
     
@@ -34,10 +42,11 @@ def home_view(request):
         inquiry_form = CustomerInquiryForm(request.POST)
         if inquiry_form.is_valid():
             inquiry_form.save()
-            messages.success(request, "Your botanical inquiry has been routed directly to the Estate Desk at Nedumkandam HQ. We will contact you shortly.")
+            messages.success(request, "Thank you for reaching out! Your message has been sent to our Idukki estate team. We will get back to you shortly.")
             return redirect('home')
 
     context = {
+        'emblem': emblem,
         'featured_products': featured_products,
         'categories': categories,
         'recent_reviews': recent_reviews,
@@ -48,7 +57,7 @@ def home_view(request):
 
 def catalog_view(request):
     products = SpiceProduct.objects.filter(is_active=True)
-    categories = SpiceCategory.objects.all()
+    categories = SpiceCategory.objects.all().order_by('id')
     regions = SpiceCategory.objects.values_list('origin_region', flat=True).distinct()
 
     q = request.GET.get('q', '').strip()
@@ -68,9 +77,11 @@ def catalog_view(request):
 
     if category_id:
         products = products.filter(category_id=category_id)
-
-    if selected_region:
-        products = products.filter(category__origin_region=selected_region)
+    elif selected_region:
+        products = products.filter(
+            Q(category__origin_region__iexact=selected_region) |
+            Q(category__category_name__iexact=selected_region)
+        )
 
     if sort_by == 'price_asc':
         products = products.order_by('price')
@@ -110,15 +121,15 @@ def product_detail_view(request, product_id):
     review_form = ProductReviewForm()
     if request.method == 'POST' and 'submit_review' in request.POST:
         if not request.user.is_authenticated:
-            messages.warning(request, "Please log in to submit a culinary rating.")
+            messages.warning(request, "Please log in to submit a review.")
             return redirect('login')
 
         if not has_purchased:
-            messages.error(request, "Verification Required: Only customers who have purchased this harvest lot can publish a culinary evaluation.")
+            messages.error(request, "Only customers who have purchased this product can leave a review.")
             return redirect('product_detail', product_id=product.id)
 
         if user_review:
-            messages.info(request, "You have already reviewed this harvest lot. You can delete your existing review below if you would like to submit a new one.")
+            messages.info(request, "You have already reviewed this product. You can delete your existing review below if you would like to write a new one.")
             return redirect('product_detail', product_id=product.id)
 
         review_form = ProductReviewForm(request.POST)
@@ -127,7 +138,7 @@ def product_detail_view(request, product_id):
             review.user = request.user
             review.product = product
             review.save()
-            messages.success(request, "Thank you! Your verified purchaser quality evaluation has been logged.")
+            messages.success(request, "Thank you! Your product review has been submitted.")
             return redirect('product_detail', product_id=product.id)
 
     context = {
@@ -178,6 +189,16 @@ def cart_view(request):
 @login_required
 def add_to_cart_view(request, product_id):
     product = get_object_or_404(SpiceProduct, id=product_id)
+    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or 'cart'
+
+    if not product.is_active:
+        messages.error(request, f"'{product.name}' is currently unavailable.")
+        return redirect(next_url)
+
+    if product.stock_quantity <= 0:
+        messages.error(request, f"Sorry, '{product.name}' is currently sold out.")
+        return redirect(next_url)
+
     cart, _ = Cart.objects.get_or_create(user=request.user)
     
     selected_weight = request.POST.get('selected_weight', product.package_weight)
@@ -199,7 +220,6 @@ def add_to_cart_view(request, product_id):
         cart_item.save()
 
     messages.success(request, f"Added {quantity}x {product.name} ({selected_weight}) to your Harvest Basket.")
-    next_url = request.POST.get('next') or request.META.get('HTTP_REFERER') or 'cart'
     return redirect(next_url)
 
 
@@ -291,6 +311,17 @@ def checkout_view(request):
                 is_default=(user_addresses.count() == 0)
             )
             final_delivery_address = f"{save_address.address} - PIN: {save_address.pincode}"
+
+        for c_item in cart_items:
+            if not c_item.product.is_active:
+                messages.error(request, f"'{c_item.product.name}' is currently unavailable. Please remove it from your basket to proceed.")
+                return redirect('cart')
+            if c_item.product.stock_quantity <= 0:
+                messages.error(request, f"'{c_item.product.name}' is currently sold out. Please remove it from your basket to proceed.")
+                return redirect('cart')
+            if c_item.product.stock_quantity < c_item.quantity:
+                messages.error(request, f"Only {c_item.product.stock_quantity} units available for '{c_item.product.name}'. Please update quantity in your basket.")
+                return redirect('cart')
 
         total_amount = cart.grand_total
 
@@ -401,9 +432,23 @@ def register_view(request):
         form = CustomerRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(request, f"Welcome to Rockland Spices, {user.full_name}! Your account has been established.")
-            return redirect('home')
+            today = date.today()
+            user_age = None
+            if user.date_of_birth:
+                user_age = today.year - user.date_of_birth.year - ((today.month, today.day) < (user.date_of_birth.month, user.date_of_birth.day))
+
+            if user_age is not None and (25 <= user_age <= 40):
+                login(request, user)
+                messages.success(request, f"Welcome to Rockland Spices, {user.full_name}! Your account has been established.")
+                return redirect('home')
+            else:
+                messages.info(
+                    request,
+                    f"Account created successfully for {user.full_name}! Please note that website sign-in is restricted to users aged 25 to 40."
+                )
+                return redirect('login')
+        else:
+            messages.error(request, "Please correct the highlighted errors in the registration form below.")
     else:
         form = CustomerRegistrationForm()
     return render(request, 'store/register.html', {'form': form})
@@ -421,8 +466,24 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
+            dob = form.cleaned_data.get('date_of_birth')
             user = authenticate(request, username=email, password=password)
             if user is not None:
+                # Requirement 4: Ensure only eligible registered users (25–40) can log in
+                if not user.is_admin_user:
+                    today = date.today()
+                    if user.date_of_birth:
+                        reg_age = today.year - user.date_of_birth.year - ((today.month, today.day) < (user.date_of_birth.month, user.date_of_birth.day))
+                        if reg_age < 25 or reg_age > 40:
+                            messages.error(request, f"Access Denied: Your registered age ({reg_age} years) is outside the eligible 25–40 age criteria.")
+                            return render(request, 'store/login.html', {'form': form})
+                        if dob and user.date_of_birth != dob:
+                            messages.error(request, "Access Denied: The date of birth provided does not match your registered account records.")
+                            return render(request, 'store/login.html', {'form': form})
+                    elif dob:
+                        user.date_of_birth = dob
+                        user.save(update_fields=['date_of_birth'])
+
                 login(request, user)
                 messages.success(request, f"Welcome back, {user.full_name}!")
                 next_url = request.GET.get('next')
@@ -433,6 +494,10 @@ def login_view(request):
                 return redirect('home')
             else:
                 messages.error(request, "Invalid credentials. Please verify email and password.")
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
     return render(request, 'store/login.html', {'form': form})
 
 
@@ -448,7 +513,25 @@ def logout_view(request):
 
 @user_passes_test(is_admin_check, login_url='login')
 def admin_dashboard_view(request):
-    total_revenue = SpiceOrder.objects.filter(payment_status='completed').aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0.00')
+    from django.utils import timezone
+    today = timezone.localdate()
+    current_month_name = today.strftime('%B %Y')
+
+    completed_orders = SpiceOrder.objects.filter(payment_status='completed')
+
+    # Total Revenue (All time)
+    total_revenue = completed_orders.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0.00')
+
+    # Today's Sales
+    today_orders = completed_orders.filter(order_date__date=today)
+    today_sales = today_orders.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0.00')
+    today_orders_count = today_orders.count()
+
+    # Monthly Sales (Current month)
+    monthly_orders = completed_orders.filter(order_date__year=today.year, order_date__month=today.month)
+    monthly_sales = monthly_orders.aggregate(Sum('total_amount'))['total_amount__sum'] or Decimal('0.00')
+    monthly_orders_count = monthly_orders.count()
+
     active_orders_count = SpiceOrder.objects.filter(order_status__in=['pending', 'packed', 'shipped']).count()
     low_stock_products = SpiceProduct.objects.filter(stock_quantity__lte=15)
     total_products_count = SpiceProduct.objects.count()
@@ -459,6 +542,11 @@ def admin_dashboard_view(request):
 
     context = {
         'total_revenue': total_revenue,
+        'today_sales': today_sales,
+        'today_orders_count': today_orders_count,
+        'monthly_sales': monthly_sales,
+        'monthly_orders_count': monthly_orders_count,
+        'current_month_name': current_month_name,
         'active_orders_count': active_orders_count,
         'low_stock_count': low_stock_products.count(),
         'total_products_count': total_products_count,
@@ -497,16 +585,48 @@ def admin_orders_view(request):
 def admin_products_view(request):
     products = SpiceProduct.objects.select_related('category').order_by('category', 'name')
     
-    if request.method == 'POST' and 'adjust_stock' in request.POST:
+    if request.method == 'POST':
         product_id = request.POST.get('product_id')
-        delta = int(request.POST.get('delta', 0))
         prod = get_object_or_404(SpiceProduct, id=product_id)
-        prod.stock_quantity = max(0, prod.stock_quantity + delta)
-        prod.save()
-        messages.success(request, f"Updated cellar stock for {prod.name}: {prod.stock_quantity} units.")
-        return redirect('admin_products')
 
-    return render(request, 'admin/products.html', {'products': products})
+        if 'adjust_stock' in request.POST:
+            delta = int(request.POST.get('delta', 0))
+            prod.stock_quantity = max(0, prod.stock_quantity + delta)
+            prod.save()
+            messages.success(request, f"Updated stock for '{prod.name}': {prod.stock_quantity} units.")
+            return redirect('admin_products')
+
+        elif 'toggle_visibility' in request.POST:
+            prod.is_active = not prod.is_active
+            prod.save()
+            status_text = "visible to customers" if prod.is_active else "hidden from store"
+            messages.success(request, f"Product '{prod.name}' is now {status_text}.")
+            return redirect('admin_products')
+
+        elif 'mark_sold_out' in request.POST:
+            prod.stock_quantity = 0
+            prod.save()
+            messages.warning(request, f"Product '{prod.name}' marked as Sold Out (0 units).")
+            return redirect('admin_products')
+
+        elif 'restock' in request.POST:
+            qty = int(request.POST.get('quantity', 25))
+            prod.stock_quantity = max(0, qty)
+            prod.save()
+            messages.success(request, f"Product '{prod.name}' restocked with {prod.stock_quantity} units.")
+            return redirect('admin_products')
+
+    visible_count = products.filter(is_active=True).count()
+    hidden_count = products.filter(is_active=False).count()
+    sold_out_count = products.filter(stock_quantity=0).count()
+
+    context = {
+        'products': products,
+        'visible_count': visible_count,
+        'hidden_count': hidden_count,
+        'sold_out_count': sold_out_count,
+    }
+    return render(request, 'admin/products.html', context)
 
 
 @user_passes_test(is_admin_check, login_url='login')
@@ -515,11 +635,11 @@ def admin_product_add_view(request):
         form = SpiceProductForm(request.POST)
         if form.is_valid():
             product = form.save()
-            messages.success(request, f"Harvest lot '{product.name}' successfully added to catalog.")
+            messages.success(request, f"Product '{product.name}' has been added successfully.")
             return redirect('admin_products')
     else:
         form = SpiceProductForm()
-    return render(request, 'admin/product_form.html', {'form': form, 'title': 'Register New Harvest Lot'})
+    return render(request, 'admin/product_form.html', {'form': form, 'title': 'Add Product'})
 
 
 @user_passes_test(is_admin_check, login_url='login')
@@ -529,21 +649,56 @@ def admin_product_edit_view(request, product_id):
         form = SpiceProductForm(request.POST, instance=product)
         if form.is_valid():
             form.save()
-            messages.success(request, f"Catalog details for '{product.name}' updated.")
+            messages.success(request, f"Product '{product.name}' has been updated successfully.")
             return redirect('admin_products')
     else:
         form = SpiceProductForm(instance=product)
-    return render(request, 'admin/product_form.html', {'form': form, 'product': product, 'title': f'Edit SKU: {product.name}'})
+    return render(request, 'admin/product_form.html', {'form': form, 'product': product, 'title': f'Update Product: {product.name}'})
+
+
+@user_passes_test(is_admin_check, login_url='login')
+def admin_product_toggle_visibility_view(request, product_id):
+    prod = get_object_or_404(SpiceProduct, id=product_id)
+    if request.method == 'POST':
+        prod.is_active = not prod.is_active
+        prod.save()
+        status_text = "visible to customers" if prod.is_active else "hidden from store"
+        messages.success(request, f"Product '{prod.name}' is now {status_text}.")
+    return redirect('admin_products')
+
+
+@user_passes_test(is_admin_check, login_url='login')
+def admin_product_mark_sold_out_view(request, product_id):
+    prod = get_object_or_404(SpiceProduct, id=product_id)
+    if request.method == 'POST':
+        prod.stock_quantity = 0
+        prod.save()
+        messages.warning(request, f"Product '{prod.name}' has been marked as Sold Out.")
+    return redirect('admin_products')
 
 
 @user_passes_test(is_admin_check, login_url='login')
 def admin_product_delete_view(request, product_id):
     product = get_object_or_404(SpiceProduct, id=product_id)
     if request.method == 'POST':
-        product.delete()
-        messages.success(request, f"Harvest SKU '{product.name}' removed from catalog.")
-        return redirect('admin_products')
-    return render(request, 'admin/product_confirm_delete.html', {'product': product})
+        action = request.POST.get('action')
+        if action == 'hide':
+            product.is_active = False
+            product.save()
+            messages.success(request, f"Product '{product.name}' has been hidden from the store.")
+            return redirect('admin_products')
+        elif action == 'sold_out':
+            product.stock_quantity = 0
+            product.save()
+            messages.warning(request, f"Product '{product.name}' has been marked as Sold Out.")
+            return redirect('admin_products')
+
+    messages.warning(
+        request,
+        f"Product deletion is permanently disabled to maintain customer order history integrity. "
+        f"You can hide '{product.name}' or mark it as Sold Out instead."
+    )
+    return redirect('admin_products')
 
 
 @user_passes_test(is_admin_check, login_url='login')

@@ -11,7 +11,7 @@ class UserAddressInline(admin.TabularInline):
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'email', 'phone_number', 'role', 'is_staff', 'created_at')
+    list_display = ('full_name', 'email', 'phone_number', 'date_of_birth', 'role', 'is_staff', 'created_at')
     list_filter = ('role', 'is_staff', 'created_at')
     search_fields = ('full_name', 'email', 'phone_number')
     inlines = [UserAddressInline]
@@ -27,6 +27,14 @@ class SpiceProductAdmin(admin.ModelAdmin):
     list_filter = ('category', 'harvest_grade', 'is_active')
     search_fields = ('name', 'botanical_name', 'batch_lot', 'description')
     list_editable = ('price', 'stock_quantity', 'is_active')
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj:  # editing an existing product
+            return self.readonly_fields + ('name',)
+        return self.readonly_fields
 
 class CartItemInline(admin.TabularInline):
     model = CartItem

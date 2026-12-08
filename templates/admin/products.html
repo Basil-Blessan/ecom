@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Warehouse Stock &amp; Inventory | Rockland Spices{% endblock %}
+{% block title %}Manage Products | Rockland Spices{% endblock %}
 
 {% block content %}
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -7,52 +7,112 @@
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant">
     <div>
       <div class="flex items-center gap-2 text-xs font-mono text-outline mb-1">
-        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Operations</a>
+        <a href="{% url 'admin_dashboard' %}" class="hover:text-secondary">Dashboard</a>
         <span>/</span>
-        <span class="text-primary font-semibold">Inventory Ledger</span>
+        <span class="text-primary font-semibold">Products</span>
       </div>
-      <h1 class="font-serif text-3xl font-bold text-primary">Warehouse Catalog &amp; Stock Ledger</h1>
-      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Manage SKU weights, batch lot identifiers, safety stock levels, and AGMARK grades.</p>
+      <h1 class="font-serif text-3xl font-bold text-primary">Product Inventory</h1>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">Manage products, visibility, stock quantities, and prices for your Idukki spice store.</p>
     </div>
 
     <a href="{% url 'admin_product_add' %}" class="bg-secondary hover:bg-secondary-container text-white px-4 py-2.5 rounded text-xs font-mono font-semibold uppercase flex items-center gap-1.5 shadow transition-colors">
       <span class="material-symbols-outlined text-[16px]">add</span>
-      Add New Harvest SKU
+      Add Product
     </a>
   </div>
 
+  <!-- Catalog Protection & Policy Advisory Banner -->
+  <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs font-mono text-amber-950">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-amber-700 text-2xl shrink-0">shield</span>
+      <div>
+        <span class="font-bold text-amber-900 uppercase">Order Integrity Protection:</span>
+        Permanent deletion of products is disabled to prevent mismatches with past customer orders and invoice ledgers.
+        To remove a product from customer search and catalog, click <strong class="text-amber-900">Hide</strong>. To mark items unavailable for purchase, click <strong class="text-red-700">Sold Out</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Inventory Quick Metrics -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs">
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+      <p class="text-outline uppercase text-[10px]">Total Products</p>
+      <p class="text-2xl font-bold font-serif text-primary mt-1">{{ products.count }}</p>
+      <span class="text-[11px] text-on-surface-variant">In master database</span>
+    </div>
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+      <p class="text-outline uppercase text-[10px]">Live in Store</p>
+      <p class="text-2xl font-bold font-serif text-[#22543D] mt-1">{{ visible_count }}</p>
+      <span class="text-[11px] text-[#22543D]">Visible to customers</span>
+    </div>
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+      <p class="text-outline uppercase text-[10px]">Hidden Products</p>
+      <p class="text-2xl font-bold font-serif text-amber-800 mt-1">{{ hidden_count }}</p>
+      <span class="text-[11px] text-amber-800">Hidden from storefront</span>
+    </div>
+    <div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+      <p class="text-outline uppercase text-[10px]">Sold Out Items</p>
+      <p class="text-2xl font-bold font-serif text-red-700 mt-1">{{ sold_out_count }}</p>
+      <span class="text-[11px] text-red-700">Zero stock in reserves</span>
+    </div>
+  </div>
+
+  <!-- Products Master Inventory Table -->
   <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-sm">
     <div class="overflow-x-auto">
       <table class="w-full text-left text-xs font-mono">
         <thead class="bg-surface-container uppercase text-outline border-b border-outline-variant">
           <tr>
-            <th class="p-3.5">SKU Name</th>
-            <th class="p-3.5">Taxonomy</th>
-            <th class="p-3.5">Batch Lot Code</th>
-            <th class="p-3.5">Pack Size</th>
-            <th class="p-3.5">Unit Price</th>
-            <th class="p-3.5">Cellar Stock</th>
-            <th class="p-3.5">Threshold State</th>
-            <th class="p-3.5">Quick Stock</th>
-            <th class="p-3.5">Actions</th>
+            <th class="p-3.5">Product Name</th>
+            <th class="p-3.5">Category</th>
+            <th class="p-3.5">Batch / Lot</th>
+            <th class="p-3.5">Weight &amp; Price</th>
+            <th class="p-3.5">Stock</th>
+            <th class="p-3.5">Visibility</th>
+            <th class="p-3.5">Stock Status</th>
+            <th class="p-3.5">Stock Controls</th>
+            <th class="p-3.5 text-center">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-outline-variant bg-white">
           {% for p in products %}
-          <tr class="hover:bg-surface-container-low transition-colors">
+          <tr class="hover:bg-surface-container-low transition-colors {% if not p.is_active %}opacity-75 bg-gray-50/50{% endif %}">
             <td class="p-3.5 font-sans">
-              <a href="{% url 'admin_product_edit' p.id %}" class="font-serif font-bold text-primary hover:text-secondary text-sm block">{{ p.name }}</a>
+              <a href="{% url 'admin_product_edit' p.id %}" class="font-serif font-bold text-primary hover:text-secondary text-sm block">
+                {{ p.name }}
+              </a>
               <span class="text-[11px] font-mono text-outline italic">{{ p.botanical_name|default:"" }}</span>
             </td>
             <td class="p-3.5">{{ p.category.category_name }}</td>
             <td class="p-3.5 text-secondary font-bold">{{ p.batch_lot }}</td>
-            <td class="p-3.5">{{ p.package_weight }}</td>
-            <td class="p-3.5 font-bold text-primary text-sm">₹{{ p.price }}</td>
-            <td class="p-3.5 font-bold text-sm {% if p.stock_quantity <= 15 %}text-red-700{% else %}text-[#22543D]{% endif %}">
+            <td class="p-3.5">
+              <span class="font-bold text-primary text-sm">₹{{ p.price }}</span>
+              <span class="text-[11px] text-outline block">/ {{ p.package_weight }}</span>
+            </td>
+            <td class="p-3.5 font-bold text-sm {% if p.stock_quantity <= 0 %}text-red-700{% elif p.stock_quantity <= 15 %}text-amber-800{% else %}text-[#22543D]{% endif %}">
+              {% if p.stock_quantity <= 0 %}
+              <span class="text-red-700 font-bold">0 units</span>
+              {% else %}
               {{ p.stock_quantity }} units
+              {% endif %}
             </td>
             <td class="p-3.5">
-              {% if p.stock_quantity <= 10 %}
+              {% if p.is_active %}
+              <span class="herb-badge bg-[#EDF7ED] text-[#22543D] border border-[#BFE0C8] inline-flex items-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-[13px]">visibility</span>
+                Visible
+              </span>
+              {% else %}
+              <span class="herb-badge bg-gray-200 text-gray-700 border border-gray-300 inline-flex items-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-[13px]">visibility_off</span>
+                Hidden
+              </span>
+              {% endif %}
+            </td>
+            <td class="p-3.5">
+              {% if p.stock_quantity <= 0 %}
+              <span class="herb-badge bg-red-100 text-red-800 border border-red-300 font-bold">SOLD OUT</span>
+              {% elif p.stock_quantity <= 10 %}
               <span class="herb-badge bg-red-100 text-red-800 border border-red-200">CRITICAL LOW</span>
               {% elif p.stock_quantity <= 25 %}
               <span class="herb-badge bg-[#FEF9EE] text-[#9A6A15] border border-[#F6E3B5]">LOW STOCK</span>
@@ -61,31 +121,71 @@
               {% endif %}
             </td>
             <td class="p-3.5">
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <!-- Stock adjustment buttons -->
                 <form action="{% url 'admin_products' %}" method="POST" class="inline">
                   {% csrf_token %}
                   <input type="hidden" name="adjust_stock" value="1">
                   <input type="hidden" name="product_id" value="{{ p.id }}">
                   <input type="hidden" name="delta" value="-5">
-                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold">-5</button>
+                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold" title="Decrease stock by 5">-5</button>
                 </form>
                 <form action="{% url 'admin_products' %}" method="POST" class="inline">
                   {% csrf_token %}
                   <input type="hidden" name="adjust_stock" value="1">
                   <input type="hidden" name="product_id" value="{{ p.id }}">
                   <input type="hidden" name="delta" value="5">
-                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold">+5</button>
+                  <button type="submit" class="px-2 py-0.5 bg-surface-container hover:bg-surface-container-high rounded text-[11px] font-bold" title="Increase stock by 5">+5</button>
                 </form>
+
+                <!-- One-click Sold Out or Restock -->
+                {% if p.stock_quantity > 0 %}
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="mark_sold_out" value="1">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <button type="submit" class="px-2 py-0.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-[10px] font-bold transition-colors" title="Set stock to 0 (Mark Sold Out)">
+                    Sold Out
+                  </button>
+                </form>
+                {% else %}
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="restock" value="1">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <input type="hidden" name="quantity" value="25">
+                  <button type="submit" class="px-2 py-0.5 bg-[#EDF7ED] hover:bg-[#d8eed8] text-[#22543D] border border-[#BFE0C8] rounded text-[10px] font-bold transition-colors" title="Restock with 25 units">
+                    +25 Restock
+                  </button>
+                </form>
+                {% endif %}
               </div>
             </td>
-            <td class="p-3.5">
-              <div class="flex items-center gap-2">
-                <a href="{% url 'admin_product_edit' p.id %}" class="p-1 text-primary hover:text-secondary" title="Edit">
-                  <span class="material-symbols-outlined text-[18px]">edit</span>
+            <td class="p-3.5 text-center">
+              <div class="flex items-center justify-center gap-2">
+                <!-- Edit button -->
+                <a href="{% url 'admin_product_edit' p.id %}" class="px-2.5 py-1 text-primary hover:text-secondary bg-surface hover:bg-surface-container rounded border border-outline-variant text-[11px] font-bold flex items-center gap-1 transition-colors" title="Edit details">
+                  <span class="material-symbols-outlined text-[15px]">edit</span>
+                  <span>Edit</span>
                 </a>
-                <a href="{% url 'admin_product_delete' p.id %}" class="p-1 text-red-600 hover:text-red-800" title="Delete">
-                  <span class="material-symbols-outlined text-[18px]">delete</span>
-                </a>
+
+                <!-- Visibility Toggle Button (Hide / Show) -->
+                <form action="{% url 'admin_products' %}" method="POST" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="toggle_visibility" value="1">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  {% if p.is_active %}
+                  <button type="submit" class="px-2.5 py-1 text-amber-900 bg-amber-50 hover:bg-amber-100 rounded border border-amber-200 text-[11px] font-bold flex items-center gap-1 transition-colors" title="Hide this product from customer catalog">
+                    <span class="material-symbols-outlined text-[15px]">visibility_off</span>
+                    <span>Hide</span>
+                  </button>
+                  {% else %}
+                  <button type="submit" class="px-2.5 py-1 text-[#22543D] bg-[#EDF7ED] hover:bg-[#d8eed8] rounded border border-[#BFE0C8] text-[11px] font-bold flex items-center gap-1 transition-colors" title="Make this product visible in customer store">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    <span>Unhide</span>
+                  </button>
+                  {% endif %}
+                </form>
               </div>
             </td>
           </tr>

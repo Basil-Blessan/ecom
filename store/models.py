@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
+from django.core.validators import MinValueValidator
 from decimal import Decimal
 
 # 1. Users Table (Core Auth & Roles)
@@ -12,6 +13,7 @@ class User(AbstractUser):
     full_name = models.CharField(max_length=255)
     email = models.EmailField(unique=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
+    date_of_birth = models.DateField(blank=True, null=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='user')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -71,6 +73,8 @@ class SpiceCategory(models.Model):
         verbose_name_plural = 'Spice Categories'
 
     def __str__(self):
+        if self.category_name == self.origin_region:
+            return self.category_name
         return f"{self.category_name} ({self.origin_region})"
 
 
@@ -81,7 +85,11 @@ class SpiceProduct(models.Model):
     botanical_name = models.CharField(max_length=255, blank=True, null=True)
     package_weight = models.CharField(max_length=50, default='250g')
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    stock_quantity = models.IntegerField(default=0)
+    stock_quantity = models.PositiveIntegerField(
+        default=0,
+        validators=[MinValueValidator(0)],
+        help_text="Stock quantity in inventory (minimum 0)."
+    )
     batch_lot = models.CharField(max_length=100, blank=True, default='LOT #IDK-2025-WINTER')
     harvest_grade = models.CharField(max_length=100, blank=True, default='AGMARK Grade Special')
     piperine_percent = models.CharField(max_length=50, blank=True, default='7.8% Volatiles')
@@ -106,6 +114,10 @@ class SpiceProduct(models.Model):
         return self.stock_quantity > 0
 
     @property
+    def is_sold_out(self):
+        return self.stock_quantity <= 0
+
+    @property
     def average_rating(self):
         reviews = self.reviews.all()
         if reviews.exists():
@@ -116,6 +128,32 @@ class SpiceProduct(models.Model):
     @property
     def review_count(self):
         return self.reviews.count()
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError(
+            "Spice products cannot be deleted to preserve order history and referential integrity. "
+            "Please deactivate the product (hide) or set stock quantity to 0 (sold out) instead."
+        )
+
+    def clean(self):
+        super().clean()
+        if self.stock_quantity is not None and self.stock_quantity < 0:
+            from django.core.exceptions import ValidationError
+            raise ValidationError({'stock_quantity': 'Stock quantity cannot be less than 0.'})
+        if self.pk:
+            orig = SpiceProduct.objects.filter(pk=self.pk).values_list('name', flat=True).first()
+            if orig is not None and self.name != orig:
+                from django.core.exceptions import ValidationError
+                raise ValidationError({'name': 'Product name cannot be edited once created.'})
+
+    def save(self, *args, **kwargs):
+        if self.stock_quantity is not None and self.stock_quantity < 0:
+            self.stock_quantity = 0
+        if self.pk:
+            orig_name = SpiceProduct.objects.filter(pk=self.pk).values_list('name', flat=True).first()
+            if orig_name is not None and self.name != orig_name:
+                self.name = orig_name
+        super().save(*args, **kwargs)
 
 
 # 5. Carts Table (Parent Container)

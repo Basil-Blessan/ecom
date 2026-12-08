@@ -2,47 +2,747 @@
 {% block title %}Create Customer Account | Rockland Spices{% endblock %}
 
 {% block content %}
-<div class="max-w-[520px] mx-auto px-4 py-16">
-  <div class="bg-surface-container-low border border-outline-variant rounded-xl p-8 shadow-md space-y-6">
-    <div class="text-center space-y-1">
-      <div class="w-12 h-12 rounded bg-primary text-secondary-fixed flex items-center justify-center font-serif font-bold text-2xl mx-auto border border-secondary/30">
+<div class="max-w-[540px] mx-auto px-4 py-12 sm:py-16">
+  <div class="bg-surface-container-low border border-outline-variant rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
+    
+    <!-- Header Monogram & Title -->
+    <div class="text-center space-y-2">
+      <div class="w-12 h-12 rounded-xl bg-primary text-secondary-fixed flex items-center justify-center font-serif font-bold text-2xl mx-auto border border-secondary/30 shadow-sm">
         R
       </div>
-      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-primary tracking-tight pt-2">Register Customer Account</h1>
-      <p class="text-xs text-on-surface-variant">Establish an authenticated profile on Rockland Spices.</p>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-primary tracking-tight">Register Customer Account</h1>
+      <p class="text-xs sm:text-sm text-on-surface-variant max-w-sm mx-auto">
+        Join Rockland Spices to track highland harvest lots, save single-origin spices, and receive exclusive estate offers.
+      </p>
     </div>
 
-    <form method="POST" action="{% url 'register' %}" class="space-y-4">
+    <!-- Non-Field Backend Errors -->
+    {% if form.non_field_errors %}
+    <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm space-y-1">
+      {% for error in form.non_field_errors %}
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px] text-red-600 flex-shrink-0">error</span>
+        <span>{{ error }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Client-side Global Error Banner (Hidden by default) -->
+    <div id="registration-summary-error" class="hidden p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-center gap-2">
+      <span class="material-symbols-outlined text-[18px] text-red-600 flex-shrink-0">error</span>
+      <span id="registration-summary-text">Please review and correct the marked fields below.</span>
+    </div>
+
+    <form method="POST" action="{% url 'register' %}" id="registration-form" novalidate class="space-y-4">
       {% csrf_token %}
+
+      <!-- 1. Full Name Field (No numbers allowed to type) -->
       <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Full Name</label>
-        {{ form.full_name }}
-      </div>
-      <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Email Address</label>
-        {{ form.email }}
-      </div>
-      <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Contact Phone Number</label>
-        {{ form.phone_number }}
-      </div>
-      <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Password</label>
-        {{ form.password }}
-      </div>
-      <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Confirm Password</label>
-        {{ form.confirm_password }}
+        <div class="flex items-center justify-between mb-1">
+          <label for="id_full_name" class="block text-xs font-mono uppercase text-primary font-semibold">
+            Full Name <span class="text-red-500">*</span>
+          </label>
+          <span class="text-[11px] font-mono text-outline uppercase tracking-wider">Letters only</span>
+        </div>
+        <div class="relative">
+          {{ form.full_name }}
+          <span class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-outline/60">
+            <span class="material-symbols-outlined text-[20px]">person</span>
+          </span>
+        </div>
+        <!-- Live notification if user attempts to type numbers -->
+        <p id="name-number-warning" class="hidden text-xs text-amber-700 mt-1 flex items-center gap-1 font-medium transition-all">
+          <span class="material-symbols-outlined text-[16px]">info</span>
+          Numbers are not allowed in the full name field.
+        </p>
+        <p id="full_name-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.full_name.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.full_name.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
       </div>
 
-      <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-3 rounded shadow transition-colors">
-        Create Account &amp; Proceed
-      </button>
+      <!-- 2. Email Address Field -->
+      <div>
+        <label for="id_email" class="block text-xs font-mono uppercase text-primary font-semibold mb-1">
+          Email Address <span class="text-red-500">*</span>
+        </label>
+        <div class="relative">
+          {{ form.email }}
+          <span class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-outline/60">
+            <span class="material-symbols-outlined text-[20px]">mail</span>
+          </span>
+        </div>
+        <p id="email-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.email.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.email.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 3. Phone Number Field (Only numbers, exactly 10 digits) -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="id_phone_number" class="block text-xs font-mono uppercase text-primary font-semibold">
+            Contact Phone Number <span class="text-red-500">*</span>
+          </label>
+          <span id="phone-counter" class="text-[11px] font-mono font-medium text-outline">
+            0/10 digits
+          </span>
+        </div>
+        <div class="relative">
+          {{ form.phone_number }}
+          <span class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-outline/60">
+            <span class="material-symbols-outlined text-[20px]">call</span>
+          </span>
+        </div>
+        <!-- Live helper if user attempts to type non-numeric keys -->
+        <p id="phone-alpha-warning" class="hidden text-xs text-amber-700 mt-1 flex items-center gap-1 font-medium transition-all">
+          <span class="material-symbols-outlined text-[16px]">info</span>
+          Only numbers are allowed in the phone number field.
+        </p>
+        <p id="phone-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.phone_number.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.phone_number.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 4. Date of Birth Field -->
+      <div>
+        <label for="id_date_of_birth" class="block text-xs font-mono uppercase text-primary font-semibold mb-1">
+          Date of Birth <span class="text-red-500">*</span>
+        </label>
+        <div class="relative">
+          {{ form.date_of_birth }}
+        </div>
+        <p id="dob-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        <p id="dob-calc-info" class="hidden text-xs text-emerald-700 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.date_of_birth.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.date_of_birth.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 5. Password Field (Combination of numbers and letters) -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="id_password" class="block text-xs font-mono uppercase text-primary font-semibold">
+            Password <span class="text-red-500">*</span>
+          </label>
+          <span class="text-[11px] font-mono text-outline">Letters + numbers</span>
+        </div>
+        <div class="relative">
+          {{ form.password }}
+          <button type="button" id="toggle-password-btn" class="absolute inset-y-0 right-3 flex items-center text-outline hover:text-primary transition-colors focus:outline-none" title="Toggle password visibility">
+            <span class="material-symbols-outlined text-[20px]" id="password-visibility-icon">visibility</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Live Password Criteria Checklist -->
+        <div class="mt-2 p-2.5 rounded-lg bg-surface border border-outline-variant/70 space-y-1.5 text-[11px] font-mono">
+          <div id="rule-length" class="flex items-center gap-1.5 text-outline transition-colors">
+            <span class="material-symbols-outlined text-[15px]" id="rule-length-icon">radio_button_unchecked</span>
+            <span>At least 6 characters</span>
+          </div>
+          <div id="rule-combo" class="flex items-center gap-1.5 text-outline transition-colors">
+            <span class="material-symbols-outlined text-[15px]" id="rule-combo-icon">radio_button_unchecked</span>
+            <span>Combination of letters &amp; numbers</span>
+          </div>
+        </div>
+
+        <p id="password-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.password.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.password.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 5. Confirm Password Field -->
+      <div>
+        <label for="id_confirm_password" class="block text-xs font-mono uppercase text-primary font-semibold mb-1">
+          Confirm Password <span class="text-red-500">*</span>
+        </label>
+        <div class="relative">
+          {{ form.confirm_password }}
+          <button type="button" id="toggle-confirm-password-btn" class="absolute inset-y-0 right-3 flex items-center text-outline hover:text-primary transition-colors focus:outline-none" title="Toggle confirm password visibility">
+            <span class="material-symbols-outlined text-[20px]" id="confirm-password-visibility-icon">visibility</span>
+          </button>
+        </div>
+        <p id="confirm-match-status" class="hidden text-xs mt-1 font-medium flex items-center gap-1 transition-all"></p>
+        <p id="confirm_password-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium"></p>
+        {% if form.confirm_password.errors %}
+        <div class="text-xs text-red-600 mt-1 space-y-0.5">
+          {% for error in form.confirm_password.errors %}
+          <p class="flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">error</span>
+            {{ error }}
+          </p>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Submit Button -->
+      <div class="pt-2">
+        <button type="submit" id="submit-btn" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-3.5 px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+          <span>Create Account &amp; Proceed</span>
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </button>
+      </div>
     </form>
 
     <div class="pt-4 border-t border-outline-variant text-center text-xs">
-      <p class="text-on-surface-variant">Already have an account? <a href="{% url 'login' %}" class="text-secondary font-semibold hover:underline">Sign In</a></p>
+      <p class="text-on-surface-variant">
+        Already have an account? 
+        <a href="{% url 'login' %}" class="text-secondary font-semibold hover:underline">Sign In</a>
+      </p>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('registration-form');
+  const nameInput = document.getElementById('id_full_name');
+  const emailInput = document.getElementById('id_email');
+  const phoneInput = document.getElementById('id_phone_number');
+  const dobInput = document.getElementById('id_date_of_birth');
+  const passwordInput = document.getElementById('id_password');
+  const confirmPasswordInput = document.getElementById('id_confirm_password');
+
+  // Feedback & Warning elements
+  const nameWarning = document.getElementById('name-number-warning');
+  const phoneWarning = document.getElementById('phone-alpha-warning');
+  const phoneCounter = document.getElementById('phone-counter');
+  const dobCalcInfo = document.getElementById('dob-calc-info');
+  const ruleLength = document.getElementById('rule-length');
+  const ruleLengthIcon = document.getElementById('rule-length-icon');
+  const ruleCombo = document.getElementById('rule-combo');
+  const ruleComboIcon = document.getElementById('rule-combo-icon');
+  const confirmMatchStatus = document.getElementById('confirm-match-status');
+
+  const summaryError = document.getElementById('registration-summary-error');
+  const summaryText = document.getElementById('registration-summary-text');
+
+  let nameWarningTimer = null;
+  let phoneWarningTimer = null;
+
+  function showTemporaryWarning(element, timerRef, callbackSetTimer) {
+    if (!element) return;
+    element.classList.remove('hidden');
+    element.classList.add('flex');
+    if (timerRef) clearTimeout(timerRef);
+    const newTimer = setTimeout(() => {
+      element.classList.add('hidden');
+      element.classList.remove('flex');
+    }, 2800);
+    callbackSetTimer(newTimer);
+  }
+
+  function setFieldError(input, errorElementId, message) {
+    const errorEl = document.getElementById(errorElementId);
+    if (errorEl) {
+      if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+        errorEl.classList.add('flex');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        errorEl.classList.remove('flex');
+      }
+    }
+    if (input) {
+      if (message) {
+        input.classList.add('border-red-500', 'focus:border-red-500', 'bg-red-50/20');
+        input.classList.remove('border-emerald-600', 'border-outline-variant');
+      } else {
+        input.classList.remove('border-red-500', 'focus:border-red-500', 'bg-red-50/20');
+      }
+    }
+  }
+
+  function setFieldSuccess(input) {
+    if (input) {
+      input.classList.remove('border-red-500', 'focus:border-red-500', 'bg-red-50/20');
+      input.classList.add('border-emerald-600');
+    }
+  }
+
+  // -------------------------------------------------------------
+  // VALIDATION 2: In the name field NO numbers should be able to type
+  // -------------------------------------------------------------
+  if (nameInput) {
+    // 1. Intercept keystrokes: block 0-9 keys immediately
+    nameInput.addEventListener('keydown', function (e) {
+      // Allow control keys (Backspace, Tab, Enter, Delete, Arrow keys, Copy/Paste)
+      if (e.ctrlKey || e.metaKey || e.altKey || ['Backspace', 'Tab', 'Enter', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        return;
+      }
+      // Check if pressed key is a digit 0-9
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        showTemporaryWarning(nameWarning, nameWarningTimer, t => { nameWarningTimer = t; });
+      }
+    });
+
+    // 2. Intercept paste and direct input (sanitizes autofill/paste)
+    nameInput.addEventListener('input', function () {
+      if (/[0-9]/.test(this.value)) {
+        showTemporaryWarning(nameWarning, nameWarningTimer, t => { nameWarningTimer = t; });
+        this.value = this.value.replace(/[0-9]/g, '');
+      }
+
+      if (this.value.trim().length > 0) {
+        setFieldError(this, 'full_name-client-error', null);
+      }
+    });
+
+    nameInput.addEventListener('blur', function () {
+      if (!this.value.trim()) {
+        setFieldError(this, 'full_name-client-error', 'Full name is required.');
+      } else if (/[0-9]/.test(this.value)) {
+        setFieldError(this, 'full_name-client-error', 'Numbers are not allowed in full name.');
+      } else {
+        setFieldError(this, 'full_name-client-error', null);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------
+  // VALIDATION 3: In phone field ONLY numbers should be able to get insert (10 digits)
+  // -------------------------------------------------------------
+  function updatePhoneCounter(length) {
+    if (!phoneCounter) return;
+    if (length === 10) {
+      phoneCounter.textContent = '10/10 digits (Valid)';
+      phoneCounter.className = 'text-[11px] font-mono font-semibold text-emerald-700';
+    } else {
+      phoneCounter.textContent = `${length}/10 digits`;
+      phoneCounter.className = 'text-[11px] font-mono font-medium text-outline';
+    }
+  }
+
+  if (phoneInput) {
+    // 1. Intercept keystrokes: allow ONLY numbers 0-9
+    phoneInput.addEventListener('keydown', function (e) {
+      // Allow navigation and modification keys
+      if (e.ctrlKey || e.metaKey || e.altKey || ['Backspace', 'Tab', 'Enter', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        return;
+      }
+
+      // If key is not a digit, block it and show warning
+      if (!/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        showTemporaryWarning(phoneWarning, phoneWarningTimer, t => { phoneWarningTimer = t; });
+        return;
+      }
+
+      // If already 10 digits and user is not replacing selected text, block
+      const hasSelection = this.selectionStart !== this.selectionEnd;
+      if (this.value.length >= 10 && !hasSelection) {
+        e.preventDefault();
+      }
+    });
+
+    // 2. Intercept input / paste: strip all non-digits and cap strictly at 10 digits
+    phoneInput.addEventListener('input', function () {
+      const original = this.value;
+      const digitsOnly = original.replace(/\D/g, '').slice(0, 10);
+      if (original !== digitsOnly) {
+        showTemporaryWarning(phoneWarning, phoneWarningTimer, t => { phoneWarningTimer = t; });
+      }
+      this.value = digitsOnly;
+      updatePhoneCounter(digitsOnly.length);
+
+      if (digitsOnly.length === 10) {
+        setFieldError(this, 'phone-client-error', null);
+        setFieldSuccess(this);
+      } else {
+        this.classList.remove('border-emerald-600');
+      }
+    });
+
+    phoneInput.addEventListener('blur', function () {
+      if (!this.value.trim()) {
+        setFieldError(this, 'phone-client-error', 'Contact phone number is required.');
+      } else if (this.value.length !== 10) {
+        setFieldError(this, 'phone-client-error', `Phone number must be exactly 10 digits (currently ${this.value.length}).`);
+      } else {
+        setFieldError(this, 'phone-client-error', null);
+        setFieldSuccess(this);
+      }
+    });
+
+    // Initial counter sync if value pre-filled
+    updatePhoneCounter(phoneInput.value.replace(/\D/g, '').length);
+  }
+
+  // -------------------------------------------------------------
+  // VALIDATION: Date of Birth (Age must be 25 to 40)
+  // -------------------------------------------------------------
+  function calculateAge(birthDateString) {
+    if (!birthDateString) return null;
+    const parts = birthDateString.split('-');
+    if (parts.length !== 3) return null;
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+
+    const dob = new Date(year, month, day);
+    if (isNaN(dob.getTime())) return null;
+
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  function validateDob() {
+    if (!dobInput) return true;
+    const val = dobInput.value ? dobInput.value.trim() : '';
+    if (!val) {
+      setFieldError(dobInput, 'dob-client-error', 'Date of birth is required.');
+      if (dobCalcInfo) dobCalcInfo.classList.add('hidden');
+      return false;
+    }
+
+    const parts = val.split('-');
+    const dobDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (dobDate > today) {
+      setFieldError(dobInput, 'dob-client-error', 'Date of birth cannot be in the future.');
+      if (dobCalcInfo) dobCalcInfo.classList.add('hidden');
+      return false;
+    }
+
+    const age = calculateAge(val);
+    if (age === null) {
+      setFieldError(dobInput, 'dob-client-error', 'Please enter a valid date of birth (YYYY-MM-DD).');
+      if (dobCalcInfo) dobCalcInfo.classList.add('hidden');
+      return false;
+    }
+
+    setFieldError(dobInput, 'dob-client-error', null);
+    setFieldSuccess(dobInput);
+    if (dobCalcInfo) {
+      dobCalcInfo.classList.add('hidden');
+    }
+    return true;
+  }
+
+  if (dobInput) {
+    dobInput.addEventListener('input', validateDob);
+    dobInput.addEventListener('change', validateDob);
+    dobInput.addEventListener('blur', validateDob);
+  }
+
+  // -------------------------------------------------------------
+  // VALIDATION 1: Password should be combination of numbers and letters
+  // -------------------------------------------------------------
+  function validatePasswordCriteria(val) {
+    const hasLength = val.length >= 6;
+    const hasLetter = /[A-Za-z]/.test(val);
+    const hasNumber = /[0-9]/.test(val);
+    const hasCombo = hasLetter && hasNumber;
+
+    // Rule 1: Length (>= 6)
+    if (ruleLength && ruleLengthIcon) {
+      if (hasLength) {
+        ruleLength.classList.remove('text-outline');
+        ruleLength.classList.add('text-emerald-700', 'font-semibold');
+        ruleLengthIcon.textContent = 'check_circle';
+        ruleLengthIcon.className = 'material-symbols-outlined text-[15px] text-emerald-600';
+      } else {
+        ruleLength.classList.remove('text-emerald-700', 'font-semibold');
+        ruleLength.classList.add('text-outline');
+        ruleLengthIcon.textContent = 'radio_button_unchecked';
+        ruleLengthIcon.className = 'material-symbols-outlined text-[15px] text-outline';
+      }
+    }
+
+    // Rule 2: Combo (numbers + letters)
+    if (ruleCombo && ruleComboIcon) {
+      if (hasCombo) {
+        ruleCombo.classList.remove('text-outline');
+        ruleCombo.classList.add('text-emerald-700', 'font-semibold');
+        ruleComboIcon.textContent = 'check_circle';
+        ruleComboIcon.className = 'material-symbols-outlined text-[15px] text-emerald-600';
+      } else {
+        ruleCombo.classList.remove('text-emerald-700', 'font-semibold');
+        ruleCombo.classList.add('text-outline');
+        ruleComboIcon.textContent = 'radio_button_unchecked';
+        ruleComboIcon.className = 'material-symbols-outlined text-[15px] text-outline';
+      }
+    }
+
+    return { hasLength, hasCombo };
+  }
+
+  if (passwordInput) {
+    passwordInput.addEventListener('input', function () {
+      validatePasswordCriteria(this.value);
+      if (confirmPasswordInput && confirmPasswordInput.value) {
+        checkPasswordMatch();
+      }
+    });
+
+    passwordInput.addEventListener('blur', function () {
+      const val = this.value;
+      const { hasLength, hasCombo } = validatePasswordCriteria(val);
+      if (!val) {
+        setFieldError(this, 'password-client-error', 'Password is required.');
+      } else if (!hasLength) {
+        setFieldError(this, 'password-client-error', 'Password must be at least 6 characters long.');
+      } else if (!hasCombo) {
+        setFieldError(this, 'password-client-error', 'Password must be a combination of both letters and numbers.');
+      } else {
+        setFieldError(this, 'password-client-error', null);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------
+  // Confirm Password Matching Validation
+  // -------------------------------------------------------------
+  function checkPasswordMatch() {
+    if (!confirmPasswordInput || !passwordInput) return false;
+    const pwd = passwordInput.value;
+    const conf = confirmPasswordInput.value;
+
+    if (!conf) {
+      confirmMatchStatus.classList.add('hidden');
+      confirmMatchStatus.classList.remove('flex');
+      return false;
+    }
+
+    confirmMatchStatus.classList.remove('hidden');
+    confirmMatchStatus.classList.add('flex');
+
+    if (pwd === conf) {
+      confirmMatchStatus.innerHTML = '<span class="material-symbols-outlined text-[15px] text-emerald-600">check_circle</span> Passwords match';
+      confirmMatchStatus.className = 'text-xs mt-1 font-medium flex items-center gap-1 text-emerald-700';
+      setFieldError(confirmPasswordInput, 'confirm_password-client-error', null);
+      setFieldSuccess(confirmPasswordInput);
+      return true;
+    } else {
+      confirmMatchStatus.innerHTML = '<span class="material-symbols-outlined text-[15px] text-red-500">cancel</span> Passwords do not match';
+      confirmMatchStatus.className = 'text-xs mt-1 font-medium flex items-center gap-1 text-red-600';
+      confirmPasswordInput.classList.remove('border-emerald-600');
+      return false;
+    }
+  }
+
+  if (confirmPasswordInput) {
+    confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+    confirmPasswordInput.addEventListener('blur', function () {
+      if (!this.value) {
+        setFieldError(this, 'confirm_password-client-error', 'Please confirm your password.');
+      } else if (this.value !== passwordInput.value) {
+        setFieldError(this, 'confirm_password-client-error', 'Passwords do not match.');
+      } else {
+        setFieldError(this, 'confirm_password-client-error', null);
+        setFieldSuccess(this);
+      }
+    });
+  }
+
+  // -------------------------------------------------------------
+  // Password Visibility Toggle Helpers
+  // -------------------------------------------------------------
+  function setupPasswordToggle(buttonId, inputEl, iconId) {
+    const btn = document.getElementById(buttonId);
+    const icon = document.getElementById(iconId);
+    if (!btn || !inputEl || !icon) return;
+
+    btn.addEventListener('click', function () {
+      const isPassword = inputEl.type === 'password';
+      inputEl.type = isPassword ? 'text' : 'password';
+      icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+    });
+  }
+
+  setupPasswordToggle('toggle-password-btn', passwordInput, 'password-visibility-icon');
+  setupPasswordToggle('toggle-confirm-password-btn', confirmPasswordInput, 'confirm-password-visibility-icon');
+
+  // -------------------------------------------------------------
+  // Form Submission Validation Guard
+  // -------------------------------------------------------------
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      let isValid = true;
+      let firstInvalidElement = null;
+
+      // 1. Name validation: not empty & no numbers
+      const nameVal = nameInput ? nameInput.value.trim() : '';
+      if (!nameVal) {
+        setFieldError(nameInput, 'full_name-client-error', 'Full name is required.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || nameInput;
+      } else if (/[0-9]/.test(nameVal)) {
+        setFieldError(nameInput, 'full_name-client-error', 'Full name cannot contain any numbers. Letters only.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || nameInput;
+      } else {
+        setFieldError(nameInput, 'full_name-client-error', null);
+      }
+
+      // 2. Email validation
+      const emailVal = emailInput ? emailInput.value.trim() : '';
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailVal) {
+        setFieldError(emailInput, 'email-client-error', 'Email address is required.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || emailInput;
+      } else if (!emailRegex.test(emailVal)) {
+        setFieldError(emailInput, 'email-client-error', 'Please enter a valid email address.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || emailInput;
+      } else {
+        setFieldError(emailInput, 'email-client-error', null);
+      }
+
+      // 3. Phone validation: exactly 10 digits and numbers only
+      const phoneVal = phoneInput ? phoneInput.value.trim() : '';
+      if (!phoneVal) {
+        setFieldError(phoneInput, 'phone-client-error', 'Contact phone number is required.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || phoneInput;
+      } else if (!/^\d{10}$/.test(phoneVal)) {
+        setFieldError(phoneInput, 'phone-client-error', 'Phone number must be exactly 10 digits containing only numbers.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || phoneInput;
+      } else {
+        setFieldError(phoneInput, 'phone-client-error', null);
+      }
+
+      // 4. Date of Birth validation: age between 25 and 40
+      const dobVal = dobInput ? dobInput.value.trim() : '';
+      if (!dobVal) {
+        setFieldError(dobInput, 'dob-client-error', 'Date of birth is required.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || dobInput;
+      } else {
+        const parts = dobVal.split('-');
+        const dobDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (dobDate > today) {
+          setFieldError(dobInput, 'dob-client-error', 'Date of birth cannot be in the future.');
+          isValid = false;
+          firstInvalidElement = firstInvalidElement || dobInput;
+        } else {
+          const age = calculateAge(dobVal);
+          if (age === null) {
+            setFieldError(dobInput, 'dob-client-error', 'Please enter a valid date of birth (YYYY-MM-DD).');
+            isValid = false;
+            firstInvalidElement = firstInvalidElement || dobInput;
+          } else {
+            setFieldError(dobInput, 'dob-client-error', null);
+          }
+        }
+      }
+
+      // 5. Password validation: min 6 chars, letters + numbers combination
+      const pwdVal = passwordInput ? passwordInput.value : '';
+      const { hasLength, hasCombo } = validatePasswordCriteria(pwdVal);
+      if (!pwdVal) {
+        setFieldError(passwordInput, 'password-client-error', 'Password is required.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || passwordInput;
+      } else if (!hasLength) {
+        setFieldError(passwordInput, 'password-client-error', 'Password must be at least 6 characters long.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || passwordInput;
+      } else if (!hasCombo) {
+        setFieldError(passwordInput, 'password-client-error', 'Password must contain a combination of both letters and numbers.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || passwordInput;
+      } else {
+        setFieldError(passwordInput, 'password-client-error', null);
+      }
+
+      // 5. Confirm password
+      const confirmVal = confirmPasswordInput ? confirmPasswordInput.value : '';
+      if (!confirmVal) {
+        setFieldError(confirmPasswordInput, 'confirm_password-client-error', 'Please confirm your password.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || confirmPasswordInput;
+      } else if (pwdVal !== confirmVal) {
+        setFieldError(confirmPasswordInput, 'confirm_password-client-error', 'Passwords do not match.');
+        isValid = false;
+        firstInvalidElement = firstInvalidElement || confirmPasswordInput;
+      } else {
+        setFieldError(confirmPasswordInput, 'confirm_password-client-error', null);
+      }
+
+      if (!isValid) {
+        e.preventDefault();
+        if (summaryError && summaryText) {
+          summaryText.textContent = 'Please fix the highlighted errors before submitting.';
+          summaryError.classList.remove('hidden');
+          summaryError.classList.add('flex');
+        }
+        if (firstInvalidElement) {
+          firstInvalidElement.focus();
+        }
+      } else {
+        if (summaryError) {
+          summaryError.classList.add('hidden');
+          summaryError.classList.remove('flex');
+        }
+        // Visual indicator on submit button
+        const submitBtn = document.getElementById('submit-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `
+            <span class="inline-block animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></span>
+            <span>Establishing Account...</span>
+          `;
+        }
+      }
+    });
+  }
+});
+</script>
 {% endblock %}

@@ -4,33 +4,274 @@
 {% block content %}
 <div class="max-w-[480px] mx-auto px-4 py-16">
   <div class="bg-surface-container-low border border-outline-variant rounded-xl p-8 shadow-md space-y-6">
+    
     <div class="text-center space-y-1">
       <div class="w-12 h-12 rounded bg-primary text-secondary-fixed flex items-center justify-center font-serif font-bold text-2xl mx-auto border border-secondary/30">
         R
       </div>
-      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-primary tracking-tight pt-2">Sign In to Estate Account</h1>
-      <p class="text-xs text-on-surface-variant">Access your harvest orders, bookmarks, and estate ledger.</p>
+      <h1 class="font-serif text-2xl sm:text-3xl font-bold text-primary tracking-tight pt-2">Sign In to Your Account</h1>
+      <p class="text-xs text-on-surface-variant">Access your orders, wishlist, and account details.</p>
     </div>
 
-    <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="space-y-4">
+    <!-- Error Alert Banner -->
+    {% if form.errors %}
+    <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm space-y-1.5 animate-fade-in">
+      {% for field, errors in form.errors.items %}
+        {% for error in errors %}
+        <div class="flex items-start gap-2">
+          <span class="material-symbols-outlined text-[18px] text-red-600 flex-shrink-0 mt-0.5">error</span>
+          <span>{{ error }}</span>
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="login-form" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}" class="space-y-4" novalidate>
       {% csrf_token %}
+      
+      <!-- Email Address Field -->
       <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Registered Email Address</label>
+        <label for="id_email" class="block text-xs font-mono uppercase text-primary font-semibold mb-1">
+          Email Address
+        </label>
         {{ form.email }}
-      </div>
-      <div>
-        <label class="block text-xs font-mono uppercase text-primary font-semibold mb-1">Password</label>
-        {{ form.password }}
+        {% if form.email.errors %}
+        <p class="text-xs text-red-600 mt-1 flex items-center gap-1 font-medium">
+          <span class="material-symbols-outlined text-[14px]">error</span>
+          {{ form.email.errors.0 }}
+        </p>
+        {% endif %}
       </div>
 
-      <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-3 rounded shadow transition-colors">
-        Verify Credentials &amp; Authenticate
+      <!-- Password Field -->
+      <div>
+        <label for="id_password" class="block text-xs font-mono uppercase text-primary font-semibold mb-1">
+          Password
+        </label>
+        {{ form.password }}
+        {% if form.password.errors %}
+        <p class="text-xs text-red-600 mt-1 flex items-center gap-1 font-medium">
+          <span class="material-symbols-outlined text-[14px]">error</span>
+          {{ form.password.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- Date of Birth Field (Only required for customers, age 25 to 40; Not needed for admin) -->
+      <div id="dob-field-group">
+        <div class="flex items-center justify-between mb-1">
+          <label for="id_date_of_birth" class="block text-xs font-mono uppercase text-primary font-semibold">
+            Date of Birth <span id="dob-required-star" class="text-red-500">*</span>
+          </label>
+          <span id="dob-badge" class="text-[10px] font-mono font-semibold text-secondary bg-secondary-fixed/50 px-2 py-0.5 rounded border border-secondary/20">
+            Customers: Age 25 &ndash; 40 only
+          </span>
+        </div>
+        <div class="relative">
+          {{ form.date_of_birth }}
+        </div>
+        <p id="admin-dob-note" class="hidden text-xs text-emerald-800 mt-1 flex items-center gap-1 font-mono font-semibold bg-emerald-50 p-2 rounded border border-emerald-200">
+          <span class="material-symbols-outlined text-[16px] text-emerald-600">shield_person</span>
+          Administrator detected: Date of birth is not required.
+        </p>
+        <!-- Client-side error container -->
+        <p id="dob-client-error" class="hidden text-xs text-red-600 mt-1 flex items-center gap-1 font-medium">
+          <span class="material-symbols-outlined text-[14px]">error</span>
+          <span id="dob-client-error-text"></span>
+        </p>
+        <!-- Server-side field error -->
+        {% if form.date_of_birth.errors %}
+        <p class="text-xs text-red-600 mt-1 flex items-center gap-1 font-medium">
+          <span class="material-symbols-outlined text-[14px]">error</span>
+          {{ form.date_of_birth.errors.0 }}
+        </p>
+        {% endif %}
+      </div>
+
+      <button type="submit" id="login-submit-btn" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-3 rounded shadow transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">lock_open</span>
+        <span>Sign In</span>
       </button>
     </form>
 
     <div class="pt-4 border-t border-outline-variant text-center text-xs">
-      <p class="text-on-surface-variant">Don't have an estate customer account? <a href="{% url 'register' %}" class="text-secondary font-semibold hover:underline">Register Now</a></p>
+      <p class="text-on-surface-variant">Don't have an account? <a href="{% url 'register' %}" class="text-secondary font-semibold hover:underline">Register Now</a></p>
     </div>
   </div>
 </div>
+
+<!-- Age Restriction Error Modal Popup -->
+<div id="age-error-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-red-200 max-w-md w-full p-6 shadow-2xl space-y-4 transform transition-all">
+    <div class="w-14 h-14 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto shadow-inner">
+      <span class="material-symbols-outlined text-3xl">gpp_maybe</span>
+    </div>
+    
+    <div class="text-center space-y-2">
+      <h3 class="font-serif text-xl font-bold text-primary">Login Access Denied</h3>
+      <p id="age-error-modal-message" class="text-xs sm:text-sm text-on-surface font-mono leading-relaxed px-2">
+        Only individuals between 25 and 40 years of age can log in successfully.
+      </p>
+    </div>
+
+    <div class="p-3 bg-red-50 rounded-lg border border-red-200 text-center font-mono text-xs text-red-800 space-y-1">
+      <p class="font-bold uppercase tracking-wider text-[10px] text-red-600">Customer Age Restriction</p>
+      <p class="text-sm font-semibold text-red-950">Age must be between 25 and 40 years old</p>
+    </div>
+
+    <button type="button" onclick="closeAgeModal()" class="w-full bg-primary hover:bg-secondary text-white font-mono text-xs uppercase font-semibold py-2.5 rounded transition-colors shadow flex items-center justify-center gap-1.5">
+      <span class="material-symbols-outlined text-[16px]">check</span>
+      <span>Understood / Close</span>
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function calculateAge(birthDateString) {
+    if (!birthDateString) return null;
+    const parts = birthDateString.split('-');
+    if (parts.length !== 3) return null;
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+
+    const dob = new Date(year, month, day);
+    if (isNaN(dob.getTime())) return null;
+
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  const loginForm = document.getElementById('login-form');
+  const emailInput = document.getElementById('id_email');
+  const dobInput = document.getElementById('id_date_of_birth');
+  const ageModal = document.getElementById('age-error-modal');
+  const ageModalMsg = document.getElementById('age-error-modal-message');
+  const dobClientError = document.getElementById('dob-client-error');
+  const dobClientErrorText = document.getElementById('dob-client-error-text');
+  const adminDobNote = document.getElementById('admin-dob-note');
+  const dobBadge = document.getElementById('dob-badge');
+  const dobRequiredStar = document.getElementById('dob-required-star');
+
+  function checkIsAdmin() {
+    const emailVal = emailInput ? emailInput.value.trim().toLowerCase() : '';
+    const isAdmin = (emailVal === 'rockadmin@gmail.com');
+    if (isAdmin) {
+      if (adminDobNote) adminDobNote.classList.remove('hidden');
+      if (dobBadge) {
+        dobBadge.textContent = 'Admin: Not needed';
+        dobBadge.className = 'text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-300';
+      }
+      if (dobRequiredStar) dobRequiredStar.classList.add('hidden');
+      if (dobClientError) dobClientError.classList.add('hidden');
+      if (dobInput) dobInput.classList.remove('border-red-500', 'bg-red-50/50');
+    } else {
+      if (adminDobNote) adminDobNote.classList.add('hidden');
+      if (dobBadge) {
+        dobBadge.textContent = 'Customers: Age 25 – 40 only';
+        dobBadge.className = 'text-[10px] font-mono font-semibold text-secondary bg-secondary-fixed/50 px-2 py-0.5 rounded border border-secondary/20';
+      }
+      if (dobRequiredStar) dobRequiredStar.classList.remove('hidden');
+    }
+    return isAdmin;
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener('input', checkIsAdmin);
+    emailInput.addEventListener('change', checkIsAdmin);
+    // Initial check on load
+    checkIsAdmin();
+  }
+
+  function showAgeModal(message) {
+    if (ageModalMsg) ageModalMsg.textContent = message;
+    if (ageModal) ageModal.classList.remove('hidden');
+  }
+
+  function closeAgeModal() {
+    if (ageModal) ageModal.classList.add('hidden');
+    if (dobInput) dobInput.focus();
+  }
+
+  if (loginForm && dobInput) {
+    loginForm.addEventListener('submit', function(e) {
+      const isAdmin = checkIsAdmin();
+      // For admin login, Date of Birth is NOT needed!
+      if (isAdmin) {
+        return true;
+      }
+
+      const dobVal = dobInput.value ? dobInput.value.trim() : '';
+
+      if (!dobVal) {
+        e.preventDefault();
+        const msg = "Date of Birth is required for customer login.";
+        showAgeModal(msg);
+        if (dobClientError && dobClientErrorText) {
+          dobClientErrorText.textContent = msg;
+          dobClientError.classList.remove('hidden');
+        }
+        dobInput.classList.add('border-red-500', 'bg-red-50/50');
+        return false;
+      }
+
+      const parts = dobVal.split('-');
+      const dobDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (dobDate > today) {
+        e.preventDefault();
+        const msg = "Invalid Date: Date of birth cannot be in the future.";
+        showAgeModal(msg);
+        if (dobClientError && dobClientErrorText) {
+          dobClientErrorText.textContent = msg;
+          dobClientError.classList.remove('hidden');
+        }
+        dobInput.classList.add('border-red-500', 'bg-red-50/50');
+        return false;
+      }
+
+      const age = calculateAge(dobVal);
+      if (age === null) {
+        e.preventDefault();
+        const msg = "Please enter a valid date of birth (YYYY-MM-DD).";
+        showAgeModal(msg);
+        return false;
+      }
+
+      if (age < 25 || age > 40) {
+        e.preventDefault();
+        const msg = `Access Denied: Only customers between 25 and 40 years of age can log in successfully. According to your date of birth, you are currently ${age} years old.`;
+        showAgeModal(msg);
+        if (dobClientError && dobClientErrorText) {
+          dobClientErrorText.textContent = `Access restricted: Age must be between 25 and 40 (Your age: ${age} years).`;
+          dobClientError.classList.remove('hidden');
+        }
+        dobInput.classList.add('border-red-500', 'bg-red-50/50');
+        return false;
+      }
+
+      // Valid: clear client errors and proceed to submit
+      if (dobClientError) dobClientError.classList.add('hidden');
+      dobInput.classList.remove('border-red-500', 'bg-red-50/50');
+      return true;
+    });
+  }
+
+  // Auto-trigger modal popup if server returned date_of_birth validation errors
+  {% if form.date_of_birth.errors %}
+  document.addEventListener('DOMContentLoaded', function() {
+    showAgeModal("{{ form.date_of_birth.errors.0|escapejs }}");
+  });
+  {% endif %}
+</script>
 {% endblock %}

@@ -60,9 +60,9 @@
   <!-- Top Terroir Ribbon Banner -->
   <div class="bg-primary text-[#caeadc] py-2 px-4 text-xs font-medium tracking-wider uppercase text-center border-b border-[#1A362D]">
     <div class="max-w-[1360px] mx-auto flex items-center justify-between">
-      <span class="hidden sm:inline">Western Ghats Estate Harvests</span>
-      <p class="mx-auto text-center">Direct from Idukki &amp; Wayanad Estates &bull; AGMARK Certified Pure Single-Origin Spices &bull; Free Shipping over ?1,999</p>
-      <span class="hidden sm:inline">Lot Verified Nitrogen Packaging</span>
+      <span class="hidden sm:inline">Fresh from Idukki, Kerala</span>
+      <p class="mx-auto text-center">Pure Highland Spices Direct from Idukki Estates &bull; AGMARK Certified &bull; Free Delivery over ₹1,999</p>
+      <span class="hidden sm:inline">100% Pure &amp; Natural</span>
     </div>
   </div>
 
@@ -77,7 +77,7 @@
         </div>
         <div class="flex flex-col">
           <span class="font-serif text-2xl font-bold text-primary tracking-tight leading-none group-hover:text-secondary transition-colors">Rockland Spices</span>
-          <span class="font-mono text-[10px] uppercase text-secondary tracking-widest mt-0.5">Malabar &bull; Est. 1928</span>
+          <span class="font-mono text-[10px] uppercase text-secondary tracking-widest mt-0.5">Idukki, Kerala &bull; Est. 1928</span>
         </div>
       </a>
 
@@ -85,17 +85,17 @@
       <nav class="hidden lg:flex items-center gap-1 font-medium text-sm">
         <a href="{% url 'home' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Home</a>
         <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Shop Spices</a>
-        <a href="{% url 'catalog' %}?category=4" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Single Origins</a>
-        <a href="{% url 'home' %}#terroir-story" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Our Terroir</a>
+        <a href="{% url 'catalog' %}?region=Idukki" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Idukki Specials</a>
+        <a href="{% url 'home' %}#terroir-story" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">About Idukki</a>
         {% if user.is_authenticated and user.orders.first %}
         <a href="{% url 'order_tracking' user.orders.first.id %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Order Tracking</a>
         {% else %}
-        <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">Harvest Lots</a>
+        <a href="{% url 'catalog' %}" class="px-3.5 py-2 rounded text-on-surface hover:text-secondary hover:bg-surface-container-low transition-colors">All Products</a>
         {% endif %}
         {% if user.is_authenticated and user.is_admin_user %}
         <a href="{% url 'admin_dashboard' %}" class="ml-2 px-3 py-1.5 rounded bg-primary text-secondary-fixed text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1 hover:bg-primary-container transition-colors">
           <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
-          Estate Admin
+          Admin Dashboard
         </a>
         {% endif %}
       </nav>
@@ -186,11 +186,11 @@
     <div id="mobile-menu-dropdown" class="hidden lg:hidden border-t border-outline-variant bg-surface-container-low px-4 py-3 space-y-2">
       <a href="{% url 'home' %}" class="block py-1.5 text-sm font-medium text-primary">Home</a>
       <a href="{% url 'catalog' %}" class="block py-1.5 text-sm font-medium text-primary">Shop Spices</a>
-      <a href="{% url 'catalog' %}?category=4" class="block py-1.5 text-sm font-medium text-primary">Single Origins</a>
-      <a href="{% url 'home' %}#terroir-story" class="block py-1.5 text-sm font-medium text-primary">Our Terroir</a>
+      <a href="{% url 'catalog' %}?region=Idukki" class="block py-1.5 text-sm font-medium text-primary">Idukki Specials</a>
+      <a href="{% url 'home' %}#terroir-story" class="block py-1.5 text-sm font-medium text-primary">About Idukki</a>
       <a href="{% url 'wishlist' %}" class="block py-1.5 text-sm font-medium text-primary">Wishlist (<span class="mobile-wishlist-count">{{ nav_wishlist_count }}</span>)</a>
       {% if user.is_authenticated and user.is_admin_user %}
-      <a href="{% url 'admin_dashboard' %}" class="block py-1.5 text-sm font-semibold text-secondary">Estate Admin Console</a>
+      <a href="{% url 'admin_dashboard' %}" class="block py-1.5 text-sm font-semibold text-secondary">Admin Dashboard</a>
       {% endif %}
     </div>
   </header>
@@ -231,50 +231,50 @@
             <span class="font-serif text-2xl font-bold text-white tracking-tight">Rockland Spices</span>
           </div>
           <p class="font-sans text-sm text-[#caeadc]/80 leading-relaxed max-w-sm">
-            Curators of rare, high-altitude spice varietals cultivated along the misty slopes of the Western Ghats. Certified pure single-origin harvests directly sourced from heritage Idukki planters since 1928.
+            Authentic, high-altitude spices cultivated across the misty plantations of Idukki, Kerala. Sourced directly from our family-run estates in Nedumkandam and Kattappana since 1928.
           </p>
           <div class="inline-flex items-center gap-2 bg-[#032119]/80 border border-secondary/30 px-3 py-1.5 rounded text-xs text-[#caeadc]">
             <span class="material-symbols-outlined text-secondary-fixed text-[18px]">verified</span>
-            <span class="font-mono text-[11px] uppercase tracking-wider">AGMARK Grade Special Certified</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider">100% Pure Idukki Spices &bull; AGMARK Certified</span>
           </div>
         </div>
 
         <!-- Harvest Catalog Links -->
         <div class="space-y-3">
-          <h4 class="font-serif text-lg font-semibold text-white">Harvest Catalog</h4>
+          <h4 class="font-serif text-lg font-semibold text-white">Our Spices</h4>
           <ul class="space-y-2 text-xs text-[#caeadc]/75">
-            <li><a href="{% url 'catalog' %}?category=1" class="hover:text-secondary-fixed transition-colors">Whole Spices</a></li>
-            <li><a href="{% url 'catalog' %}?category=2" class="hover:text-secondary-fixed transition-colors">Ground Powders</a></li>
-            <li><a href="{% url 'catalog' %}?category=3" class="hover:text-secondary-fixed transition-colors">Artisanal Blends</a></li>
-            <li><a href="{% url 'catalog' %}?category=4" class="hover:text-secondary-fixed transition-colors">Estate Pepper Reserve</a></li>
-            <li><a href="{% url 'catalog' %}?q=Cardamom" class="hover:text-secondary-fixed transition-colors">Wild Forest Cardamom</a></li>
+            <li><a href="{% url 'catalog' %}?q=Cardamom" class="hover:text-secondary-fixed transition-colors">Green Cardamom</a></li>
+            <li><a href="{% url 'catalog' %}?q=Pepper" class="hover:text-secondary-fixed transition-colors">Black Pepper</a></li>
+            <li><a href="{% url 'catalog' %}?q=Clove" class="hover:text-secondary-fixed transition-colors">Mountain Cloves</a></li>
+            <li><a href="{% url 'catalog' %}?q=Cinnamon" class="hover:text-secondary-fixed transition-colors">Ceylon Cinnamon</a></li>
+            <li><a href="{% url 'catalog' %}" class="hover:text-secondary-fixed transition-colors">All Spices</a></li>
           </ul>
         </div>
 
         <!-- Estate Provenance Links -->
         <div class="space-y-3">
-          <h4 class="font-serif text-lg font-semibold text-white">Estate Provenance</h4>
+          <h4 class="font-serif text-lg font-semibold text-white">Category &amp; Origin</h4>
           <ul class="space-y-2 text-xs text-[#caeadc]/75">
-            <li><a href="{% url 'catalog' %}?region=Idukki Cloud Belt" class="hover:text-secondary-fixed transition-colors">Idukki Cloud Belt (1,240m)</a></li>
-            <li><a href="{% url 'catalog' %}?region=Wayanad Foothills" class="hover:text-secondary-fixed transition-colors">Wayanad Valley Soils</a></li>
-            <li><a href="{% url 'catalog' %}?region=Nedumkandam Micro-Lots" class="hover:text-secondary-fixed transition-colors">Nedumkandam Micro-Lots</a></li>
-            <li><a href="{% url 'home' %}#terroir-story" class="hover:text-secondary-fixed transition-colors">Volatiles & Piperine Testing</a></li>
-            <li><a href="{% url 'home' %}#terroir-story" class="hover:text-secondary-fixed transition-colors">Fair Grower Guild</a></li>
+            <li><a href="{% url 'catalog' %}?region=Idukki" class="hover:text-secondary-fixed transition-colors">Idukki</a></li>
+            <li><a href="{% url 'catalog' %}?region=Nedumkandam" class="hover:text-secondary-fixed transition-colors">Nedumkandam</a></li>
+            <li><a href="{% url 'catalog' %}?region=Wayanad" class="hover:text-secondary-fixed transition-colors">Wayanad</a></li>
+            <li><a href="{% url 'catalog' %}?region=Malabar" class="hover:text-secondary-fixed transition-colors">Malabar</a></li>
+            <li><a href="{% url 'catalog' %}?region=Kottayam" class="hover:text-secondary-fixed transition-colors">Kottayam</a></li>
           </ul>
         </div>
 
         <!-- Customer Desk Links -->
         <div class="space-y-3">
-          <h4 class="font-serif text-lg font-semibold text-white">Customer Desk</h4>
+          <h4 class="font-serif text-lg font-semibold text-white">Customer Help</h4>
           <ul class="space-y-2 text-xs text-[#caeadc]/75">
             {% if user.is_authenticated and user.orders.first %}
-            <li><a href="{% url 'order_tracking' user.orders.first.id %}" class="hover:text-secondary-fixed transition-colors">Order Tracking</a></li>
+            <li><a href="{% url 'order_tracking' user.orders.first.id %}" class="hover:text-secondary-fixed transition-colors">Track Your Order</a></li>
             {% endif %}
-            <li><a href="{% url 'account' %}" class="hover:text-secondary-fixed transition-colors">Shipping & Freshness Guarantee</a></li>
-            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">HORECA & Bulk Inquiries</a></li>
-            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">Planter Desk Support</a></li>
+            <li><a href="{% url 'account' %}" class="hover:text-secondary-fixed transition-colors">Shipping &amp; Freshness Policy</a></li>
+            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">Wholesale &amp; Bulk Orders</a></li>
+            <li><a href="{% url 'home' %}#inquiry-section" class="hover:text-secondary-fixed transition-colors">Contact Support</a></li>
             {% if user.is_authenticated and user.is_admin_user %}
-            <li><a href="{% url 'admin_dashboard' %}" class="text-secondary-fixed font-semibold hover:underline">Estate Management Console</a></li>
+            <li><a href="{% url 'admin_dashboard' %}" class="text-secondary-fixed font-semibold hover:underline">Admin Dashboard</a></li>
             {% endif %}
           </ul>
         </div>
@@ -283,7 +283,7 @@
 
       <!-- Legal & Certifications Bar -->
       <div class="pt-6 border-t border-[#032119]/80 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#caeadc]/60">
-        <p>&copy; 2026 Rockland Spices Private Limited. Fort Kochi &amp; Nedumkandam Estates. Prepared for MCA Mini-Project.</p>
+        <p>&copy; 2026 Rockland Spices. Nedumkandam, Idukki District, Kerala - 685554.</p>
         <div class="flex items-center gap-6 font-mono text-[11px]">
           <span class="text-secondary-fixed">AGMARK Reg. 4882/KL</span>
           <span>FSSAI Lic. 10018042004123</span>

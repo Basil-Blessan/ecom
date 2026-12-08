@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
-{% block title %}Harvest Basket Manifest | Rockland Spices{% endblock %}
+{% block title %}Shopping Cart | Rockland Spices{% endblock %}
 
 {% block content %}
 <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-10">
   
   <div class="mb-8">
-    <span class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Active Cart Container (carts &amp; cart_items 3NF)</span>
-    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight mt-1">Harvest Basket Manifest</h1>
-    <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Review your selected spice pack weights and quantities prior to settlement.</p>
+    <span class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Idukki Farm Fresh</span>
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary tracking-tight mt-1">Shopping Cart</h1>
+    <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Review your selected spices and quantities before checkout.</p>
   </div>
 
   {% if items %}
@@ -28,6 +28,15 @@
                 <a href="{% url 'product_detail' item.product.id %}" class="hover:text-secondary">{{ item.product.name }}</a>
               </h3>
               <p class="text-xs font-mono text-outline">Unit Price: ₹{{ item.unit_price }}</p>
+              {% if not item.product.is_active %}
+              <span class="inline-block mt-1 text-[10px] font-mono font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
+                Product Unavailable (Hidden from store)
+              </span>
+              {% elif item.product.stock_quantity <= 0 %}
+              <span class="inline-block mt-1 text-[10px] font-mono font-bold text-red-800 bg-red-100 border border-red-200 px-2 py-0.5 rounded">
+                Sold Out (0 in stock)
+              </span>
+              {% endif %}
             </div>
           </div>
 
@@ -37,13 +46,13 @@
               <form action="{% url 'update_cart_item' item.id %}" method="POST" class="inline">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="decrease">
-                <button type="submit" class="px-2.5 py-1 text-xs text-on-surface hover:bg-surface-container">-</button>
+                <button type="submit" class="px-2.5 py-1 text-xs text-on-surface hover:bg-surface-container" title="Decrease quantity">-</button>
               </form>
               <span class="px-3 py-1 text-xs font-mono font-semibold">{{ item.quantity }}</span>
               <form action="{% url 'update_cart_item' item.id %}" method="POST" class="inline">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="increase">
-                <button type="submit" class="px-2.5 py-1 text-xs text-on-surface hover:bg-surface-container">+</button>
+                <button type="submit" class="px-2.5 py-1 text-xs text-on-surface hover:bg-surface-container" title="Increase quantity">+</button>
               </form>
             </div>
 
@@ -56,7 +65,7 @@
             <form action="{% url 'update_cart_item' item.id %}" method="POST" class="inline">
               {% csrf_token %}
               <input type="hidden" name="action" value="remove">
-              <button type="submit" class="text-outline hover:text-red-700 transition-colors" title="Remove line item">
+              <button type="submit" class="text-outline hover:text-red-700 transition-colors" title="Delete product from cart">
                 <span class="material-symbols-outlined text-[20px]">delete_outline</span>
               </button>
             </form>
@@ -68,48 +77,48 @@
       <div class="pt-4 border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant font-mono">
         <a href="{% url 'catalog' %}" class="text-secondary hover:underline flex items-center gap-1 font-semibold">
           <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-          Continue Adding Spices
+          Continue Shopping
         </a>
-        <span>Total Manifest Units: {{ cart.total_items }}</span>
+        <span>Total Items: {{ cart.total_items }}</span>
       </div>
     </div>
 
-    <!-- Right: Order Settlement Summary (4 cols) -->
+    <!-- Right: Order Summary (4 cols) -->
     <div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-6 space-y-6">
-      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Settlement Ledger</h2>
+      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Order Summary</h2>
 
       <div class="space-y-3 text-xs font-mono">
         <div class="flex items-center justify-between text-on-surface">
-          <span>Cart Subtotal ({{ cart.total_items }} items)</span>
+          <span>Subtotal ({{ cart.total_items }} items)</span>
           <span class="font-semibold text-sm">₹{{ cart.subtotal }}</span>
         </div>
         <div class="flex items-center justify-between text-on-surface">
-          <span>Highland Courier Dispatch</span>
+          <span>Delivery Charges</span>
           {% if cart.shipping_fee == 0 %}
-          <span class="text-[#22543D] font-semibold">FREE (Over ₹1,999)</span>
+          <span class="text-[#22543D] font-semibold">FREE (Orders above ₹1,999)</span>
           {% else %}
           <span>₹{{ cart.shipping_fee }}</span>
           {% endif %}
         </div>
         <div class="flex items-center justify-between text-on-surface">
-          <span>Nitrogen Packaging &amp; Seal</span>
-          <span class="text-[#22543D] font-semibold">INCLUDED</span>
+          <span>Packaging &amp; Sealing</span>
+          <span class="text-[#22543D] font-semibold">FREE</span>
         </div>
         
         <div class="pt-3 border-t border-outline-variant flex items-center justify-between text-base font-bold font-serif text-primary">
-          <span>Grand Settlement Total</span>
+          <span>Total Amount</span>
           <span class="text-xl text-primary font-serif">₹{{ cart.grand_total }}</span>
         </div>
       </div>
 
       <div class="p-3 bg-white rounded border border-outline-variant text-[11px] text-on-surface-variant space-y-1">
         <p class="font-semibold text-primary font-mono uppercase">Freshness Guarantee</p>
-        <p>Direct shipment from Nedumkandam plantation cellar within 48 hours of lot bagging.</p>
+        <p>Direct dispatch from our Idukki farm cellar within 24 to 48 hours of packaging.</p>
       </div>
 
       <a href="{% url 'checkout' %}" class="w-full bg-primary hover:bg-secondary text-white py-3.5 px-4 rounded text-xs font-mono font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-colors">
         <span class="material-symbols-outlined text-[18px]">lock</span>
-        <span>Proceed to Escrow Checkout</span>
+        <span>Proceed to Checkout</span>
       </a>
     </div>
 
@@ -117,9 +126,9 @@
   {% else %}
   <div class="bg-surface-container-low border border-outline-variant rounded-xl p-16 text-center space-y-3">
     <span class="material-symbols-outlined text-5xl text-outline">shopping_basket</span>
-    <h3 class="font-serif text-2xl font-bold text-primary">Your Harvest Basket is Empty</h3>
-    <p class="text-xs text-on-surface-variant max-w-md mx-auto">Explore our single-origin lots from Idukki and Wayanad to begin your botanical order.</p>
-    <a href="{% url 'catalog' %}" class="inline-block mt-3 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-6 py-2.5 rounded shadow">Browse Spices Catalog</a>
+    <h3 class="font-serif text-2xl font-bold text-primary">Your Cart is Empty</h3>
+    <p class="text-xs text-on-surface-variant max-w-md mx-auto">Explore our fresh spices harvested in Idukki, Kerala and add them to your cart.</p>
+    <a href="{% url 'catalog' %}" class="inline-block mt-3 bg-primary text-secondary-fixed text-xs font-mono font-semibold px-6 py-2.5 rounded shadow">Shop Spices</a>
   </div>
   {% endif %}
 

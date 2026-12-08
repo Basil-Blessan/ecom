@@ -9,10 +9,10 @@
   </div>
 
   <div class="space-y-2">
-    <span class="font-mono text-xs uppercase tracking-widest text-secondary font-semibold">Transaction Committed</span>
+    <span class="font-mono text-xs uppercase tracking-widest text-secondary font-semibold">Order Placed Successfully</span>
     <h1 class="font-serif text-3xl sm:text-4xl font-bold text-primary">Order #{{ order.id|stringformat:"05d" }} Confirmed!</h1>
     <p class="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
-      Thank you for purchasing directly from our highland estate growers. Your harvest lots are now queued in our nitrogen packaging facility.
+      Thank you for ordering directly from our spice plantations in Idukki, Kerala. Your fresh spices are being prepared for dispatch.
     </p>
   </div>
 
@@ -23,7 +23,7 @@
     </div>
 
     <div class="space-y-2 text-xs">
-      <p class="font-mono text-outline uppercase text-[10px]">Consignee Shipping Address</p>
+      <p class="font-mono text-outline uppercase text-[10px]">Delivery Address</p>
       <p class="font-semibold text-primary">{{ order.delivery_address }}</p>
     </div>
 
@@ -40,7 +40,7 @@
     </div>
 
     <div class="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-xs font-bold text-primary">
-      <span>Total Charged ({{ order.payment_method }})</span>
+      <span>Total Paid ({{ order.payment_method }})</span>
       <span class="font-serif text-xl">₹{{ order.total_amount }}</span>
     </div>
   </div>
@@ -48,10 +48,10 @@
   <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
     <a href="{% url 'order_tracking' order.id %}" class="bg-primary hover:bg-secondary text-white px-6 py-3 rounded text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-2 shadow">
       <span class="material-symbols-outlined text-[18px]">local_shipping</span>
-      <span>Track Fulfillment Timeline</span>
+      <span>Track Order</span>
     </a>
     <a href="{% url 'catalog' %}" class="px-6 py-3 rounded text-xs font-mono font-semibold uppercase text-primary border border-outline-variant hover:bg-surface">
-      Return to Harvest Catalog
+      Continue Shopping
     </a>
   </div>
 

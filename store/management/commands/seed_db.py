@@ -15,17 +15,20 @@ class Command(BaseCommand):
 
         # 1. Users
         admin_user, _ = User.objects.get_or_create(
-            email='admin@rocklandspices.com',
+            email='rockadmin@gmail.com',
             defaults={
-                'username': 'admin@rocklandspices.com',
-                'full_name': 'Estate Operations Manager',
+                'username': 'rockadmin@gmail.com',
+                'full_name': 'Estate Operations Admin',
                 'role': 'admin',
                 'phone_number': '+91 94470 11223',
                 'is_staff': True,
                 'is_superuser': True
             }
         )
-        admin_user.set_password('admin123')
+        admin_user.set_password('rockadmin123456')
+        admin_user.role = 'admin'
+        admin_user.is_staff = True
+        admin_user.is_superuser = True
         admin_user.save()
 
         customer_user, _ = User.objects.get_or_create(
@@ -54,28 +57,32 @@ class Command(BaseCommand):
             defaults={'is_default': False}
         )
 
-        # 3. Categories
-        cat_whole, _ = SpiceCategory.objects.get_or_create(
-            category_name='Whole Spices',
-            defaults={'origin_region': 'Idukki Cloud Belt', 'description': 'Hand-harvested sun-dried whole pods, berries, and quills.'}
+        # 3. Categories (5 Regional Terroirs)
+        cat_idukki, _ = SpiceCategory.objects.get_or_create(
+            category_name='Idukki',
+            defaults={'origin_region': 'Idukki', 'description': 'Highland plantations in Idukki, renowned for extra bold cardamom, high-range pepper, and heritage spices.'}
         )
-        cat_ground, _ = SpiceCategory.objects.get_or_create(
-            category_name='Ground Powders',
-            defaults={'origin_region': 'Wayanad Foothills', 'description': 'Cold-milled single-origin pure powders maintaining essential volatile oils.'}
+        cat_nedumkandam, _ = SpiceCategory.objects.get_or_create(
+            category_name='Nedumkandam',
+            defaults={'origin_region': 'Nedumkandam', 'description': 'Peak cardamom hills and reserve plantation micro-lots in Nedumkandam.'}
         )
-        cat_blends, _ = SpiceCategory.objects.get_or_create(
-            category_name='Artisanal Blends',
-            defaults={'origin_region': 'Fort Kochi / Malabar', 'description': 'Slow-roasted heritage spice formulations crafted from century-old plantation ledgers.'}
+        cat_wayanad, _ = SpiceCategory.objects.get_or_create(
+            category_name='Wayanad',
+            defaults={'origin_region': 'Wayanad', 'description': 'Lush mist-covered Western Ghats valleys in Wayanad, famous for mountain clove buds and peppercorns.'}
         )
-        cat_reserve, _ = SpiceCategory.objects.get_or_create(
-            category_name='Single-Origin Reserves',
-            defaults={'origin_region': 'Nedumkandam Micro-Lots', 'description': 'Rare, peak-elevation botanical micro-lots with certified maximum essential oil densities.'}
+        cat_malabar, _ = SpiceCategory.objects.get_or_create(
+            category_name='Malabar',
+            defaults={'origin_region': 'Malabar', 'description': 'Historic Malabar coast and foothill estates, world-famous for Tellicherry TGSEB black pepper and mace.'}
+        )
+        cat_kottayam, _ = SpiceCategory.objects.get_or_create(
+            category_name='Kottayam',
+            defaults={'origin_region': 'Kottayam', 'description': 'Rich tropical foothill estates in Kottayam, prized for Ceylon quills, nutmeg, and aromatic spices.'}
         )
 
         # 4. Products with authentic imagery from UI design
         products_data = [
             {
-                'category': cat_reserve,
+                'category': cat_idukki,
                 'name': 'Alleppey Extra Bold Reserve Cardamom',
                 'botanical_name': 'Elettaria cardamomum',
                 'package_weight': '250g',
@@ -90,7 +97,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuDiU45IghHhGiPobu2_9f2eagc339kqGS-RivHxBYPKUjPcJpUh3aV4htAI_8I-eBfYIUcwRhoAGc1s8Hh1Yf78J9LAZsbjJwfvGL7W8XnYRMrXVfcFohy44J-1GxDHm4nySS88z63UUAtxXEx6YnlhOqtbDave1K_UFRF7QizI3kGLT4ma5IhxeC7Xm3-pURIDe59qnMA0Hi7bEfpQKI-lcuEyLn0wbrn46-8fwd0_Z_ML7Vhn3h7G1g'
             },
             {
-                'category': cat_whole,
+                'category': cat_malabar,
                 'name': 'Tellicherry Extra Bold Garbled Black Pepper (TGSEB)',
                 'botanical_name': 'Piper nigrum',
                 'package_weight': '250g',
@@ -105,7 +112,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFGCJllvZHelCzBAOBmoxD7_zla0gsxoYohsl_LyP_eIP569c1Ro2nyTcPXYr8EZ1cS_5JbeCyud6hmSONJnd7xyzdnRZwll8tBGEGaasRXKtFl2Pw5E8egFxEEDDasY1spFzDNB0kfOQlIm43iYi73WbCzAhQc_PttHZcN2QoueAMtZ0g2FSPeWjiLa_K2-GKmCXLyddPttzyLBl-5CI6IBokUS2p1BHhLNZv9pweoI6tOxL5OKMllw'
             },
             {
-                'category': cat_whole,
+                'category': cat_wayanad,
                 'name': 'Wayanad Mountain Clove Buds',
                 'botanical_name': 'Syzygium aromaticum',
                 'package_weight': '100g',
@@ -120,7 +127,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuA6QWwtHRDkZJdjPpBevTkE5__--2pKIwiJdIHcWmLAP00EYhq4Z3c9CLrOlXMDgnzAfHN6VY5Y3vxiLmSJtmsDmpahvfv93xr8BzqEl5DWdUo9Y8PAKYsXKDyn3yVjVJNAXz0cskfZzDf8KPdJhISOo7SUaxhKZ-9Hc3y2qPs-dD4xe3msJZvhdYduBoNQF-At67wC5UKpxMzZg8nsVNTo8mJN1CnB_Ed9kIVJHRDKL8t1vXJS_UaNjw'
             },
             {
-                'category': cat_ground,
+                'category': cat_idukki,
                 'name': 'Lakadong & Idukki Gold High-Curcumin Turmeric',
                 'botanical_name': 'Curcuma longa',
                 'package_weight': '250g',
@@ -135,7 +142,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuCseSpJSbVAn1tIwV4F2RuLHQkaxLBbObo0xer_PhdMlWDkI-2YXrMZLN70nbYTRgLmKkTIMtrGE6AeOHEe2KdOD5LdaxTewZd3WSY_k4ThUTaqHcmiBZS-Mp1Dl1MMlyhimyTw_uPIMNwZFJ4qkmv99WnHNusg0zTo8av2qFyoQp9I5G857nEtZKcEpxcHHOO3hB85Ir9TbDvUadwhTZf3hXYLPNUyQM2ZUUaS2t1wPQGWVHGC4R97kA'
             },
             {
-                'category': cat_whole,
+                'category': cat_kottayam,
                 'name': 'Ceylon True Cinnamon Quills (C5 Special)',
                 'botanical_name': 'Cinnamomum verum',
                 'package_weight': '200g',
@@ -150,7 +157,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuCFGCJllvZHelCzBAOBmoxD7_zla0gsxoYohsl_LyP_eIP569c1Ro2nyTcPXYr8EZ1cS_5JbeCyud6hmSONJnd7xyzdnRZwll8tBGEGaasRXKtFl2Pw5E8egFxEEDDasY1spFzDNB0kfOQlIm43iYi73WbCzAhQc_PttHZcN2QoueAMtZ0g2FSPeWjiLa_K2-GKmCXLyddPttzyLBl-5CI6IBokUS2p1BHhLNZv9pweoI6tOxL5OKMllw'
             },
             {
-                'category': cat_whole,
+                'category': cat_malabar,
                 'name': 'Malabar Sun-Cured Mace Blades',
                 'botanical_name': 'Myristica fragrans',
                 'package_weight': '100g',
@@ -165,7 +172,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuDiU45IghHhGiPobu2_9f2eagc339kqGS-RivHxBYPKUjPcJpUh3aV4htAI_8I-eBfYIUcwRhoAGc1s8Hh1Yf78J9LAZsbjJwfvGL7W8XnYRMrXVfcFohy44J-1GxDHm4nySS88z63UUAtxXEx6YnlhOqtbDave1K_UFRF7QizI3kGLT4ma5IhxeC7Xm3-pURIDe59qnMA0Hi7bEfpQKI-lcuEyLn0wbrn46-8fwd0_Z_ML7Vhn3h7G1g'
             },
             {
-                'category': cat_reserve,
+                'category': cat_wayanad,
                 'name': 'Coorg Green Peppercorn Brine Reserve',
                 'botanical_name': 'Piper nigrum (Tender)',
                 'package_weight': '250g',
@@ -180,7 +187,7 @@ class Command(BaseCommand):
                 'image_url': 'https://lh3.googleusercontent.com/aida-public/AB6AXuCseSpJSbVAn1tIwV4F2RuLHQkaxLBbObo0xer_PhdMlWDkI-2YXrMZLN70nbYTRgLmKkTIMtrGE6AeOHEe2KdOD5LdaxTewZd3WSY_k4ThUTaqHcmiBZS-Mp1Dl1MMlyhimyTw_uPIMNwZFJ4qkmv99WnHNusg0zTo8av2qFyoQp9I5G857nEtZKcEpxcHHOO3hB85Ir9TbDvUadwhTZf3hXYLPNUyQM2ZUUaS2t1wPQGWVHGC4R97kA'
             },
             {
-                'category': cat_blends,
+                'category': cat_kottayam,
                 'name': 'High-Range Roasted Garam Masala Blend',
                 'botanical_name': 'Estate Heritage Formulation',
                 'package_weight': '250g',

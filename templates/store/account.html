@@ -6,15 +6,15 @@
   
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
     <div>
-      <span class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Customer Ledger &bull; {{ user.role|upper }}</span>
+      <span class="text-xs font-mono uppercase tracking-widest text-secondary font-semibold">Customer Account</span>
       <h1 class="font-serif text-3xl font-bold text-primary tracking-tight mt-1">{{ user.full_name }}</h1>
-      <p class="text-xs text-on-surface-variant font-mono mt-0.5">{{ user.email }} &bull; {{ user.phone_number|default:"No contact phone logged" }}</p>
+      <p class="text-xs text-on-surface-variant font-mono mt-0.5">{{ user.email }} &bull; {{ user.phone_number|default:"No phone number" }}</p>
     </div>
     <div class="flex items-center gap-3">
       {% if user.is_admin_user %}
       <a href="{% url 'admin_dashboard' %}" class="bg-primary text-secondary-fixed text-xs font-mono font-semibold px-4 py-2 rounded flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[16px]">dashboard</span>
-        Estate Admin Console
+        Admin Dashboard
       </a>
       {% endif %}
       <a href="{% url 'logout' %}" class="text-xs font-mono text-red-700 hover:underline px-3 py-2 border border-red-200 rounded bg-red-50">Sign Out</a>
@@ -23,9 +23,9 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     
-    <!-- Left: Past Orders Manifest (8 cols) -->
+    <!-- Left: Past Orders (8 cols) -->
     <div class="lg:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-6 space-y-4">
-      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Historical Order Transactions (spice_orders table)</h2>
+      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Your Orders</h2>
 
       {% if orders %}
       <div class="divide-y divide-outline-variant">
@@ -50,26 +50,26 @@
           <p class="text-xs text-on-surface-variant font-mono truncate">Delivery: {{ o.delivery_address }}</p>
 
           <div class="flex items-center justify-between text-xs font-mono pt-1">
-            <span class="text-outline">{{ o.items.count }} Line Items &bull; {{ o.payment_method }}</span>
+            <span class="text-outline">{{ o.items.count }} items &bull; {{ o.payment_method }}</span>
             <span class="font-bold text-sm text-primary">₹{{ o.total_amount }}</span>
           </div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <p class="py-8 text-center text-xs text-outline italic">No past order logs found. Place your first highland spice order today!</p>
+      <p class="py-8 text-center text-xs text-outline italic">No orders found yet. Place your first spice order today!</p>
       {% endif %}
     </div>
 
     <!-- Right: Shipping Addresses (4 cols) -->
     <div class="lg:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-6 space-y-6">
-      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Shipping Addresses (user_addresses)</h2>
+      <h2 class="font-serif text-xl font-bold text-primary pb-3 border-b border-outline-variant">Saved Addresses</h2>
 
       <div class="space-y-3">
         {% for addr in addresses %}
         <div class="p-3.5 bg-white rounded-lg border border-outline-variant text-xs space-y-1">
           <div class="flex items-center justify-between">
-            <span class="font-semibold text-primary">Location #{{ forloop.counter }}</span>
+            <span class="font-semibold text-primary">Address #{{ forloop.counter }}</span>
             {% if addr.is_default %}
             <span class="herb-badge bg-[#EDF7ED] text-[#22543D] text-[9px]">Default</span>
             {% else %}
@@ -89,24 +89,24 @@
 
       <!-- Add Address Form -->
       <div class="pt-4 border-t border-outline-variant">
-        <h3 class="font-serif text-sm font-bold text-primary mb-3">Add Consignment Destination</h3>
+        <h3 class="font-serif text-sm font-bold text-primary mb-3">Add New Address</h3>
         <form method="POST" action="{% url 'account' %}" class="space-y-3">
           {% csrf_token %}
           <input type="hidden" name="add_address" value="1">
           <div>
-            <label class="block text-[11px] font-mono uppercase text-primary mb-1">Physical Address</label>
+            <label class="block text-[11px] font-mono uppercase text-primary mb-1">Street Address</label>
             {{ address_form.address }}
           </div>
           <div>
-            <label class="block text-[11px] font-mono uppercase text-primary mb-1">Postal PIN Code</label>
+            <label class="block text-[11px] font-mono uppercase text-primary mb-1">PIN Code</label>
             {{ address_form.pincode }}
           </div>
           <div class="flex items-center gap-2 text-xs">
             {{ address_form.is_default }}
-            <label for="{{ address_form.is_default.id_for_label }}" class="text-on-surface">Set as primary default</label>
+            <label for="{{ address_form.is_default.id_for_label }}" class="text-on-surface">Set as default address</label>
           </div>
           <button type="submit" class="w-full bg-primary hover:bg-secondary text-white py-2 text-xs font-mono font-semibold uppercase rounded transition-colors">
-            Save Address
+            Add Address
           </button>
         </form>
       </div>

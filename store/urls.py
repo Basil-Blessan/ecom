@@ -30,6 +30,8 @@ urlpatterns = [
     path('estate-admin/products/', views.admin_products_view, name='admin_products'),
     path('estate-admin/products/add/', views.admin_product_add_view, name='admin_product_add'),
     path('estate-admin/products/edit/<int:product_id>/', views.admin_product_edit_view, name='admin_product_edit'),
+    path('estate-admin/products/toggle-visibility/<int:product_id>/', views.admin_product_toggle_visibility_view, name='admin_product_toggle_visibility'),
+    path('estate-admin/products/mark-sold-out/<int:product_id>/', views.admin_product_mark_sold_out_view, name='admin_product_mark_sold_out'),
     path('estate-admin/products/delete/<int:product_id>/', views.admin_product_delete_view, name='admin_product_delete'),
     path('estate-admin/inquiries/', views.admin_inquiries_view, name='admin_inquiries'),
 ]
